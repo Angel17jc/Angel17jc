@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Builds assets/stats.svg: stats card in the banner style.
+"""Builds assets/stats.svg: stats card in the profile style.
 
 Usage:  GITHUB_TOKEN=... python build_stats.py <user> <output.svg>
 
 Uses only the standard library so the workflow does not need to install
-anything. The bars fill once on load (fill="freeze") and then a shine
-keeps running over them in a loop. Everything is visible by default, so the
-card still reads fine where SMIL does not run.
+anything. Rows fade in and the bars fill once on load (fill="freeze");
+nothing loops. Everything is visible by default, so the card still reads
+fine where SMIL does not run. Colors come from theme.py, next to this file.
 
 Streaks are computed from the full contribution calendar, one year at a
 time since the account was created.
@@ -17,6 +17,9 @@ import os
 import sys
 import urllib.request
 from xml.sax.saxutils import escape
+
+from theme import (ACCENT, ACCENT_SOFT, BG, BORDER, BORDER_SOFT, FONT, MONO, MUTED, SURFACE,
+                   TEXT, accent_gradient)
 
 W, H = 900, 350
 TOP_LANGS = 5
@@ -148,10 +151,10 @@ def stat_rows(stats):
             ' values="-12 0;-12 0;0 0" keyTimes="0;{k:.3f};1"\n'
             '                        dur="{d:.2f}s" fill="freeze" calcMode="spline"'
             ' keySplines="0 0 1 1;.2 .7 .3 1"/>\n'
-            '      <rect x="44" y="{ry}" width="7" height="7" fill="#ff2f2f" transform="rotate(45 47.5 {cy})"/>\n'
-            '      <text x="64" y="{y}" class="lbl">{label}</text>\n'
+            '      <circle cx="46" cy="{cy}" r="3" fill="url(#accent)"/>\n'
+            '      <text x="60" y="{y}" class="lbl">{label}</text>\n'
             '      <text x="410" y="{y}" class="num" text-anchor="end">{value}</text>\n'
-            '    </g>'.format(k=start / dur, d=dur, ry=y - 9, cy=y - 5.5, y=y,
+            '    </g>'.format(k=start / dur, d=dur, cy=y - 4.5, y=y,
                               label=escape(label), value="{:,}".format(value)))
     return "\n    ".join(rows)
 
@@ -168,23 +171,18 @@ def lang_rows(langs):
         rows.append(
             '<text x="490" y="{y}" class="lbl">{name}</text>\n'
             '    <text x="860" y="{y}" class="pct" text-anchor="end">{pct:.1f}%</text>\n'
-            '    <rect x="490" y="{by}" width="{bw}" height="6" rx="3" fill="#2a0e0e"/>\n'
+            '    <rect x="490" y="{by}" width="{bw}" height="6" rx="3" fill="{track}"/>\n'
             '    <rect x="490" y="{by}" width="{w:.1f}" height="6" rx="3" fill="url(#bar)">\n'
             '      <animate attributeName="width" values="0;0;{w:.1f}" keyTimes="0;{k:.3f};1"'
             ' dur="{d:.2f}s" fill="freeze"\n'
             '               calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>\n'
-            '    </rect>\n'
-            '    <rect x="490" y="{by}" width="{w:.1f}" height="6" rx="3" fill="url(#sweep)">\n'
-            '      <animate attributeName="width" values="0;0;{w:.1f}" keyTimes="0;{k:.3f};1"'
-            ' dur="{d:.2f}s" fill="freeze"\n'
-            '               calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>\n'
             '    </rect>'.format(y=y, name=escape(name), pct=pct, by=y + 8, bw=bar_w, w=w,
-                              k=start / dur, d=dur))
+                              k=start / dur, d=dur, track=BORDER_SOFT))
     return "\n    ".join(rows)
 
 
 def streak_band(current, longest, best):
-    """Bottom band: three big numbers, the current streak with a flame."""
+    """Bottom band: three big numbers, the current streak in the accent color."""
     cols = [
         (150, current, "CURRENT STREAK", "days" if current != 1 else "day"),
         (450, longest, "LONGEST STREAK", "days" if longest != 1 else "day"),
@@ -192,18 +190,18 @@ def streak_band(current, longest, best):
     ]
     out = []
     for i, (cx, value, label, unit) in enumerate(cols):
+        cls = "big hl" if i == 0 else "big"
         start = 0.9 + i * 0.15
         dur = start + 0.6
         out.append(
             '<g>\n'
             '      <animate attributeName="opacity" values="0;0;1" keyTimes="0;{k:.3f};1"'
             ' dur="{d:.2f}s" fill="freeze"/>\n'
-            '      <text x="{cx}" y="292" class="big" text-anchor="middle"'
-            ' filter="url(#textGlow)">{v}</text>\n'
+            '      <text x="{cx}" y="292" class="{cls}" text-anchor="middle">{v}</text>\n'
             '      <text x="{cx}" y="312" class="unit" text-anchor="middle">{unit}</text>\n'
             '      <text x="{cx}" y="332" class="cap" text-anchor="middle">{label}</text>\n'
             '    </g>'.format(k=start / dur, d=dur, cx=cx, v="{:,}".format(value),
-                             unit=unit, label=label))
+                             unit=unit, label=label, cls=cls))
     return "\n    ".join(out)
 
 
@@ -212,78 +210,48 @@ TPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W
   <title>GitHub stats</title>
   <defs>
     <clipPath id="frame"><rect x="0" y="0" width="{W}" height="{H}" rx="16"/></clipPath>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#140606"/>
-      <stop offset="1" stop-color="#050202"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="{SURFACE}"/>
+      <stop offset="1" stop-color="{BG}"/>
     </linearGradient>
-    <radialGradient id="ember" cx="50%" cy="50%" r="50%">
-      <stop offset="0%"   stop-color="#ff2b2b" stop-opacity=".35"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    <radialGradient id="corner" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="{ACCENT}" stop-opacity=".10"/>
+      <stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#7a1414"/>
-      <stop offset="1" stop-color="#ff4040"/>
-    </linearGradient>
-    <!-- shine running over the bars once filled -->
-    <linearGradient id="sweep" gradientUnits="userSpaceOnUse" x1="330" y1="0" x2="490" y2="0">
-      <stop offset="0"   stop-color="#fff0f0" stop-opacity="0"/>
-      <stop offset=".5"  stop-color="#fff0f0" stop-opacity=".55"/>
-      <stop offset="1"   stop-color="#fff0f0" stop-opacity="0"/>
-      <animate attributeName="x1" values="330;900" dur="3.2s" begin="1.8s" repeatCount="indefinite"/>
-      <animate attributeName="x2" values="490;1060" dur="3.2s" begin="1.8s" repeatCount="indefinite"/>
-    </linearGradient>
+    {BAR_GRAD}
+    {DOT_GRAD}
     <linearGradient id="split" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0"  stop-color="#ff2f2f" stop-opacity="0"/>
-      <stop offset=".5" stop-color="#ff2f2f" stop-opacity=".45"/>
-      <stop offset="1"  stop-color="#ff2f2f" stop-opacity="0"/>
+      <stop offset="0"  stop-color="{BORDER}" stop-opacity="0"/>
+      <stop offset=".5" stop-color="{BORDER}" stop-opacity="1"/>
+      <stop offset="1"  stop-color="{BORDER}" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#ff2f2f"/>
-      <stop offset="1" stop-color="#ffb08a"/>
-    </linearGradient>
-    <filter id="textGlow" x="-25%" y="-60%" width="150%" height="220%">
-      <feGaussianBlur stdDeviation="2.6" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
   </defs>
 
   <style>
-    text {{ font-family: Verdana, 'DejaVu Sans', sans-serif; }}
-    .h   {{ fill: #ffffff; font-size: 15px; font-weight: bold; letter-spacing: 2.4px; }}
-    .lbl {{ fill: #c9b8b8; font-size: 13px; }}
-    .num {{ fill: #ffffff; font-size: 15px; font-weight: bold; }}
-    .pct {{ fill: #ff8a8a; font-size: 12px; }}
-    .big {{ fill: #ffffff; font-size: 30px; font-weight: bold; }}
-    .unit {{ fill: #ff8a8a; font-size: 11px; }}
-    .cap {{ fill: #c9b8b8; font-size: 11px; font-weight: bold; letter-spacing: 1.6px; }}
+    text  {{ font-family: {FONT}; }}
+    .h    {{ font-family: {MONO}; fill: {TEXT}; font-size: 13px; letter-spacing: 2px; }}
+    .lbl  {{ fill: {MUTED}; font-size: 13px; }}
+    .num  {{ fill: {TEXT}; font-size: 15px; font-weight: 600; }}
+    .pct  {{ font-family: {MONO}; fill: {ACCENT_SOFT}; font-size: 12px; }}
+    .big  {{ fill: {TEXT}; font-size: 30px; font-weight: 600; }}
+    .hl   {{ fill: {ACCENT}; }}
+    .unit {{ fill: {MUTED}; font-size: 11.5px; }}
+    .cap  {{ font-family: {MONO}; fill: {MUTED}; font-size: 10.5px; letter-spacing: 1.6px; }}
   </style>
 
   <g clip-path="url(#frame)">
     <rect width="{W}" height="{H}" fill="url(#bg)"/>
+    <ellipse cx="{W}" cy="0" rx="420" ry="240" fill="url(#corner)"/>
 
-    <!-- ember pulsing behind each column -->
-    <ellipse cx="200" cy="140" rx="260" ry="150" fill="url(#ember)">
-      <animate attributeName="opacity" values=".5;1;.5" dur="3.4s" repeatCount="indefinite"/>
-    </ellipse>
-    <ellipse cx="680" cy="140" rx="260" ry="150" fill="url(#ember)" opacity=".6">
-      <animate attributeName="opacity" values="1;.5;1" dur="3.4s" repeatCount="indefinite"/>
-    </ellipse>
-
-    <g filter="url(#textGlow)">
-      <text x="40" y="48" class="h">ACTIVITY</text>
-      <text x="490" y="48" class="h">TOP LANGUAGES</text>
-    </g>
-    <rect x="40" y="60" width="0" height="2" fill="#ff2f2f">
-      <animate attributeName="width" values="0;370;370;0" keyTimes="0;.35;.8;1"
-               dur="6s" repeatCount="indefinite"/>
-    </rect>
-    <rect x="490" y="60" width="0" height="2" fill="#ff2f2f">
-      <animate attributeName="width" values="0;370;370;0" keyTimes="0;.35;.8;1"
-               dur="6s" begin="-3s" repeatCount="indefinite"/>
-    </rect>
+    <text x="40" y="48" class="h">ACTIVITY</text>
+    <text x="490" y="48" class="h">TOP LANGUAGES</text>
+    <rect x="40" y="60" width="370" height="1" fill="{BORDER_SOFT}"/>
+    <rect x="490" y="60" width="370" height="1" fill="{BORDER_SOFT}"/>
+    <rect x="40" y="59.5" width="40" height="2" rx="1" fill="url(#bar)"/>
+    <rect x="490" y="59.5" width="40" height="2" rx="1" fill="url(#bar)"/>
 
     <!-- vertical divider -->
-    <rect x="449.5" y="40" width="1" height="{SEP}" fill="#ff2f2f" opacity=".25"/>
+    <rect x="449.5" y="40" width="1" height="{SEP}" fill="{BORDER_SOFT}"/>
 
     {STATS}
 
@@ -291,36 +259,15 @@ TPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W
 
     <!-- streaks: a faint line splits them from the columns above -->
     <rect x="40" y="244" width="820" height="1" fill="url(#split)"/>
-    <rect x="299.5" y="262" width="1" height="72" fill="#ff2f2f" opacity=".2"/>
-    <rect x="599.5" y="262" width="1" height="72" fill="#ff2f2f" opacity=".2"/>
-
-    <!-- flame next to the current streak, flickering -->
-    <g transform="translate({FLAME_X} 281)">
-      <path d="M0 -15 C7 -6 11 1 7 9 C5 13 -5 13 -7 9 C-10 2 -5 -3 0 -15 Z" fill="url(#flame)"
-            filter="url(#textGlow)">
-        <animateTransform attributeName="transform" type="scale"
-                          values="1 1;.94 1.08;1.04 .96;1 1" dur="1.3s" repeatCount="indefinite"/>
-      </path>
-      <path d="M0 -3 C3 1 4 4 2 8 C1 10 -1 10 -2 8 C-4 5 -2 2 0 -3 Z" fill="#fff0e0" opacity=".85">
-        <animate attributeName="opacity" values=".85;.5;.9;.85" dur=".9s" repeatCount="indefinite"/>
-      </path>
-    </g>
+    <rect x="299.5" y="262" width="1" height="72" fill="{BORDER_SOFT}"/>
+    <rect x="599.5" y="262" width="1" height="72" fill="{BORDER_SOFT}"/>
 
     {STREAKS}
 
-    <!-- the frame lights up with the banner 12s surge -->
-    <rect width="{W}" height="{H}" fill="#ff5252" opacity="0">
-      <animate attributeName="opacity" values="0;.08;0;0" keyTimes="0;.012;.07;1"
-               dur="12s" repeatCount="indefinite"/>
-    </rect>
-    <rect width="{W}" height="{H}" fill="none" stroke="#7a1414" stroke-width="2" rx="16">
-      <animate attributeName="stroke" values="#7a1414;#ff4040;#7a1414;#7a1414"
-               keyTimes="0;.015;.12;1" dur="12s" repeatCount="indefinite"/>
-    </rect>
+    <rect x=".5" y=".5" width="{W1}" height="{H1}" rx="15.5" fill="none" stroke="{BORDER}"/>
   </g>
 </svg>
 """
-
 
 def main():
     login, out = sys.argv[1], sys.argv[2]
@@ -328,11 +275,13 @@ def main():
     user = graphql(QUERY, {"login": login}, token)
     days = fetch_days(login, token, int(user["createdAt"][:4]))
     data = summarize(user, days)
-    # the flame sits just left of the current streak number
-    flame_x = 150 - 10 * len("{:,}".format(data["streaks"][0])) - 26
-    svg = TPL.format(W=W, H=H, SEP=170, FLAME_X=flame_x,
+    svg = TPL.format(W=W, H=H, W1=W - 1, H1=H - 1, SEP=170,
                      STATS=stat_rows(data["stats"]), LANGS=lang_rows(data["langs"]),
-                     STREAKS=streak_band(*data["streaks"]))
+                     STREAKS=streak_band(*data["streaks"]),
+                     ACCENT=ACCENT, ACCENT_SOFT=ACCENT_SOFT, BG=BG, BORDER=BORDER,
+                     BORDER_SOFT=BORDER_SOFT, SURFACE=SURFACE, TEXT=TEXT, MUTED=MUTED,
+                     FONT=FONT, MONO=MONO,
+                     BAR_GRAD=accent_gradient("bar"), DOT_GRAD=accent_gradient("accent"))
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(svg)
     print("stats:", data["stats"])

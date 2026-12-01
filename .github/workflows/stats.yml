@@ -8,11 +8,12 @@ on:
   # Allows running it manually
   workflow_dispatch:
 
-  # Rebuilds the card when the script changes
+  # Rebuilds the card when the script or the palette changes
   push:
     branches: [main]
     paths:
       - assets/build_stats.py
+      - assets/theme.py
 
 concurrency:
   group: ${{ github.workflow }}
