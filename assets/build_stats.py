@@ -35,13 +35,13 @@ query($login: String!) {
     contributionsCollection {
       totalCommitContributions
       totalPullRequestContributions
+      totalRepositoriesWithContributedCommits
       contributionCalendar { totalContributions }
     }
     repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
       totalCount
       nodes {
         name
-        stargazerCount
         languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
           edges { size node { name } }
         }
@@ -130,7 +130,7 @@ def summarize(user, days):
             ("Commits", cc["totalCommitContributions"]),
             ("Pull requests", cc["totalPullRequestContributions"]),
             ("Public repos", repos["totalCount"]),
-            ("Stars", sum(r["stargazerCount"] for r in repos["nodes"])),
+            ("Repos contributed to", cc["totalRepositoriesWithContributedCommits"]),
         ],
         "langs": [(n, s * 100.0 / total) for n, s in langs],
         "streaks": streaks(days),
