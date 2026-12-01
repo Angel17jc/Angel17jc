@@ -52,7 +52,7 @@
                         dur="0.65s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
       <circle cx="46" cy="87.5" r="3" fill="url(#accent)"/>
       <text x="60" y="92" class="lbl">Contributions (last year)</text>
-      <text x="410" y="92" class="num" text-anchor="end">3,805</text>
+      <text x="410" y="92" class="num" text-anchor="end">3,808</text>
     </g>
     <g>
       <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.351;1" dur="0.77s" fill="freeze"/>
@@ -60,7 +60,7 @@
                         dur="0.77s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
       <circle cx="46" cy="117.5" r="3" fill="url(#accent)"/>
       <text x="60" y="122" class="lbl">Commits</text>
-      <text x="410" y="122" class="num" text-anchor="end">584</text>
+      <text x="410" y="122" class="num" text-anchor="end">587</text>
     </g>
     <g>
       <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.438;1" dur="0.89s" fill="freeze"/>
