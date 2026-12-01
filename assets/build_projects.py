@@ -39,8 +39,8 @@ PROJECTS = [
             "and credit accounts, each store fully isolated.",
         ],
         "stack": ["React", "Express", "Drizzle", "PostgreSQL", "Vercel"],
-        "url": "github.com/Angel17jc/Inventario",
-        "cta": "View repo",
+        "url": "inventario-one-beta.vercel.app",
+        "cta": "Try demo",
     },
     {
         "file": "project-enertech.svg",

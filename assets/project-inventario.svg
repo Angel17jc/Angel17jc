@@ -69,8 +69,8 @@
 
     <!-- footer: where the card leads, and the call to action -->
     <rect x="26" y="190" width="388" height="1" fill="#21262d"/>
-    <text x="26" y="212" class="url">github.com/Angel17jc/Inventario</text>
-    <text x="398" y="212" text-anchor="end" class="cta">View repo</text>
+    <text x="26" y="212" class="url">inventario-one-beta.vercel.app</text>
+    <text x="398" y="212" text-anchor="end" class="cta">Try demo</text>
     <path d="M406 203.5 l4.5 4.5 l-4.5 4.5" fill="none" stroke="#4f8ff7" stroke-width="1.8"
           stroke-linecap="round" stroke-linejoin="round"/>
 
