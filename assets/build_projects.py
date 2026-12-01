@@ -3,12 +3,15 @@
 
 Usage:  python build_projects.py <output_dir>
 
-Each card is a standalone SVG that the README wraps in a link to the repo.
-Edit PROJECTS to change the text; descriptions are split into lines by hand
-because SVG text does not wrap.
+Each card is a standalone SVG that the README wraps in a link to the repo
+or the live demo. Edit PROJECTS to change the text; descriptions are split
+into lines by hand because SVG text does not wrap. Colors come from theme.py.
 """
 import sys
 from xml.sax.saxutils import escape
+
+from theme import (ACCENT, ACCENT_2, ACCENT_SOFT, BG, BORDER, BORDER_SOFT, FONT, MONO,
+                   MUTED, SUBTLE, SURFACE, TEXT, fade_in)
 
 W, H = 440, 230
 
@@ -23,7 +26,8 @@ PROJECTS = [
             "adapters, configurable rules, payroll reports.",
         ],
         "stack": ["NestJS", "React", "PostgreSQL", "Prisma", "Docker"],
-        "delay": 0,
+        "url": "github.com/Angel17jc/AsistControl",
+        "cta": "View repo",
     },
     {
         "file": "project-inventario.svg",
@@ -35,7 +39,8 @@ PROJECTS = [
             "and credit accounts, each store fully isolated.",
         ],
         "stack": ["React", "Express", "Drizzle", "PostgreSQL", "Vercel"],
-        "delay": -0.9,
+        "url": "github.com/Angel17jc/Inventario",
+        "cta": "View repo",
     },
     {
         "file": "project-enertech.svg",
@@ -47,7 +52,8 @@ PROJECTS = [
             "keyboard and screen reader friendly.",
         ],
         "stack": ["React", "TypeScript", "Supabase", "Recharts", "Tailwind"],
-        "delay": -1.8,
+        "url": "github.com/Angel17jc/Enertech",
+        "cta": "View repo",
     },
     {
         "file": "project-splitfair.svg",
@@ -59,44 +65,59 @@ PROJECTS = [
             "fewest payments and analytics computed in SQL.",
         ],
         "stack": ["Java 21", "Spring Boot", "React", "PostgreSQL", "Docker"],
-        "delay": -2.7,
+        "url": "github.com/Angel17jc/splitfair",
+        "cta": "View repo",
+    },
+    {
+        "file": "project-simplex.svg",
+        "name": "Simplex Paso a Paso",
+        "tag": "LIVE DEMO",
+        "lines": [
+            "Simplex and Two-Phase solver with exact fractions,",
+            "step-by-step tableaus and pivot operations.",
+            "Maximize or minimize, export PDF and share links.",
+        ],
+        "stack": ["React", "TypeScript", "Python", "FastAPI", "PostgreSQL"],
+        "url": "metodo-simplex-calculadora.vercel.app",
+        "cta": "Try demo",
     },
 ]
 
-CHAR_W = 6.9          # average width of an 11px Trebuchet MS character
-CHIP_PAD = 9
+CHIP_CHAR_W = 6.3     # average width of an 11px sans-serif character
+CHIP_PAD = 10
 CHIP_GAP = 6
+TAG_CHAR_W = 7.0      # 10px monospace plus 1px letter spacing
 
 
 def chips(stack):
     out, x = [], 26
     for i, name in enumerate(stack):
-        w = round(len(name) * CHAR_W + CHIP_PAD * 2)
-        # visible by default: the animation only adds the entrance, so the
-        # chips still show up where SMIL does not run
-        start = 0.3 + i * 0.1
-        dur = start + 0.45
+        w = round(len(name) * CHIP_CHAR_W + CHIP_PAD * 2)
         out.append(
-            '<g>\n'
-            '      <animate attributeName="opacity" values="0;0;1" keyTimes="0;{k:.3f};1"'
-            ' dur="{d:.2f}s" fill="freeze"/>\n'
-            '      <rect x="{x}" y="160" width="{w}" height="22" rx="11" fill="#1c0808" stroke="#7a1414"/>\n'
-            '      <text x="{tx}" y="175" text-anchor="middle" class="chip">{n}</text>\n'
-            '    </g>'.format(k=start / dur, d=dur, x=x, w=w, tx=x + w / 2.0, n=escape(name)))
+            '<g>{anim}\n'
+            '      <rect x="{x}" y="150" width="{w}" height="22" rx="11" fill="{a}" fill-opacity=".10"'
+            ' stroke="{a}" stroke-opacity=".30"/>\n'
+            '      <text x="{tx}" y="165" text-anchor="middle" class="chip">{n}</text>\n'
+            '    </g>'.format(anim=fade_in(0.25 + i * 0.08, 0.4), x=x, w=w, a=ACCENT,
+                              tx=x + w / 2.0, n=escape(name)))
         x += w + CHIP_GAP
     return "\n    ".join(out)
 
 
 def build(p):
     desc = "\n    ".join(
-        '<text x="26" y="%d" class="desc">%s</text>' % (92 + i * 20, escape(line))
+        '<text x="26" y="%d" class="desc">%s</text>' % (88 + i * 20, escape(line))
         for i, line in enumerate(p["lines"]))
-    tag_w = round(len(p["tag"]) * 6.4 + 18)
+    tag_w = round(len(p["tag"]) * TAG_CHAR_W + 16)
     return TPL.format(
-        W=W, H=H, W1=W - 2, H1=H - 2, CTA_X=W - 44, ARROW_X=W - 36,
-        NAME=escape(p["name"]), TAG=escape(p["tag"]),
+        W=W, H=H, W1=W - 1, H1=H - 1, CTA_X=W - 42, ARROW_X=W - 34, SEP_W=W - 52,
+        NAME=escape(p["name"]), TAG=escape(p["tag"]), URL=escape(p["url"]),
+        CTA=escape(p["cta"]),
         TAG_X=W - 24 - tag_w, TAG_W=tag_w, TAG_TX=W - 24 - tag_w / 2.0,
-        DESC=desc, CHIPS=chips(p["stack"]), DELAY=p["delay"],
+        DESC=desc, CHIPS=chips(p["stack"]),
+        ACCENT=ACCENT, ACCENT_2=ACCENT_2, ACCENT_SOFT=ACCENT_SOFT, BG=BG, BORDER=BORDER,
+        BORDER_SOFT=BORDER_SOFT, SURFACE=SURFACE, TEXT=TEXT, MUTED=MUTED, SUBTLE=SUBTLE,
+        FONT=FONT, MONO=MONO,
         LABEL=escape("%s - %s" % (p["name"], " ".join(p["lines"]))))
 
 
@@ -104,95 +125,58 @@ TPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W
      role="img" aria-label="{LABEL}">
   <title>{NAME}</title>
   <defs>
-    <clipPath id="frame"><rect x="0" y="0" width="{W}" height="{H}" rx="14"/></clipPath>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#160707"/>
-      <stop offset="1" stop-color="#060202"/>
+    <clipPath id="frame"><rect x="0" y="0" width="{W}" height="{H}" rx="12"/></clipPath>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="{SURFACE}"/>
+      <stop offset="1" stop-color="{BG}"/>
     </linearGradient>
-    <radialGradient id="ember" cx="50%" cy="50%" r="50%">
-      <stop offset="0%"   stop-color="#ff2b2b" stop-opacity=".4"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    <radialGradient id="corner" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="{ACCENT}" stop-opacity=".14"/>
+      <stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/>
     </radialGradient>
-    <!-- shine sweep over the project name, same as the name -->
-    <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="-260" y1="0" x2="-60" y2="0">
-      <stop offset="0"    stop-color="#ffffff"/>
-      <stop offset="0.42" stop-color="#ffffff"/>
-      <stop offset="0.5"  stop-color="#ff7a7a"/>
-      <stop offset="0.58" stop-color="#ffffff"/>
-      <stop offset="1"    stop-color="#ffffff"/>
-      <animate attributeName="x1" from="-260" to="{W}" dur="4.5s" begin="{DELAY}s" repeatCount="indefinite"/>
-      <animate attributeName="x2" from="-60" to="640" dur="4.5s" begin="{DELAY}s" repeatCount="indefinite"/>
+    <!-- accent hairline along the top edge, fading out to the right -->
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0"   stop-color="{ACCENT}"/>
+      <stop offset=".45" stop-color="{ACCENT_2}"/>
+      <stop offset="1"   stop-color="{ACCENT_2}" stop-opacity="0"/>
     </linearGradient>
-    <filter id="glow" x="-20%" y="-60%" width="140%" height="220%">
-      <feGaussianBlur stdDeviation="2.6" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
   </defs>
 
   <style>
-    text  {{ font-family: 'Trebuchet MS', 'Segoe UI', 'DejaVu Sans', sans-serif; }}
-    .name {{ font-size: 21px; font-weight: bold; letter-spacing: 1px; }}
-    .desc {{ fill: #c9b8b8; font-size: 12.5px; }}
-    .chip {{ fill: #ff8a8a; font-size: 11px; }}
-    .tag  {{ fill: #ff6b6b; font-size: 10px; font-weight: bold; letter-spacing: 1px; }}
-    .cta  {{ fill: #e8dada; font-size: 11.5px; font-weight: bold; letter-spacing: 1px; }}
+    text  {{ font-family: {FONT}; }}
+    .name {{ fill: {TEXT}; font-size: 19px; font-weight: 600; }}
+    .desc {{ fill: {MUTED}; font-size: 12.5px; }}
+    .chip {{ fill: {ACCENT_SOFT}; font-size: 11px; font-weight: 500; }}
+    .tag  {{ font-family: {MONO}; fill: {ACCENT_SOFT}; font-size: 10px; letter-spacing: 1px; }}
+    .url  {{ font-family: {MONO}; fill: {SUBTLE}; font-size: 10.5px; }}
+    .cta  {{ fill: {ACCENT}; font-size: 12px; font-weight: 600; }}
   </style>
 
   <g clip-path="url(#frame)">
     <rect width="{W}" height="{H}" fill="url(#bg)"/>
+    <ellipse cx="{W}" cy="0" rx="260" ry="170" fill="url(#corner)"/>
+    <rect x="0" y="0" width="{W}" height="2" fill="url(#top)"/>
 
-    <!-- ember pulsing in the corner -->
-    <ellipse cx="{W}" cy="0" rx="240" ry="170" fill="url(#ember)">
-      <animate attributeName="opacity" values=".45;1;.45" dur="3.4s" begin="{DELAY}s" repeatCount="indefinite"/>
-    </ellipse>
-
-    <!-- diamond + name -->
-    <g transform="translate(33 47) rotate(45)">
-      <rect x="-5" y="-5" width="10" height="10" fill="#ff2f2f" filter="url(#glow)">
-        <animateTransform attributeName="transform" type="scale"
-                          values="1;1.2;1" dur="3.4s" begin="{DELAY}s" repeatCount="indefinite"/>
-      </rect>
-    </g>
-    <text x="50" y="55" class="name" fill="url(#shine)" filter="url(#glow)">{NAME}</text>
+    <text x="26" y="52" class="name">{NAME}</text>
 
     <!-- tag in the top right corner -->
-    <rect x="{TAG_X}" y="36" width="{TAG_W}" height="20" rx="4" fill="none" stroke="#ff2f2f" stroke-opacity=".6"/>
-    <text x="{TAG_TX}" y="50" text-anchor="middle" class="tag">{TAG}</text>
-
-    <!-- underline that draws in and out -->
-    <rect x="26" y="68" width="0" height="2" fill="#ff2f2f">
-      <animate attributeName="width" values="0;150;150;0" keyTimes="0;.35;.8;1"
-               dur="6s" begin="{DELAY}s" repeatCount="indefinite"/>
-    </rect>
+    <rect x="{TAG_X}" y="35" width="{TAG_W}" height="20" rx="10" fill="{ACCENT}" fill-opacity=".12"
+          stroke="{ACCENT}" stroke-opacity=".35"/>
+    <text x="{TAG_TX}" y="48.5" text-anchor="middle" class="tag">{TAG}</text>
 
     {DESC}
 
-    <!-- tech chips come in one by one -->
+    <!-- tech chips fade in one by one -->
     {CHIPS}
 
-    <!-- call to action with an arrow nudging outwards -->
-    <text x="{CTA_X}" y="210" text-anchor="end" class="cta">VIEW REPO</text>
-    <path d="M{ARROW_X} 201 l5 5 l-5 5" fill="none" stroke="#ff4d4d" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-      <animateTransform attributeName="transform" type="translate"
-                        values="0,0; 4,0; 0,0" dur="1.6s"
-                        calcMode="spline" keyTimes="0;0.5;1"
-                        keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>
-    </path>
+    <!-- footer: where the card leads, and the call to action -->
+    <rect x="26" y="190" width="{SEP_W}" height="1" fill="{BORDER_SOFT}"/>
+    <text x="26" y="212" class="url">{URL}</text>
+    <text x="{CTA_X}" y="212" text-anchor="end" class="cta">{CTA}</text>
+    <path d="M{ARROW_X} 203.5 l4.5 4.5 l-4.5 4.5" fill="none" stroke="{ACCENT}" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round"/>
 
-    <!-- the frame lights up with the banner 12s surge -->
-    <rect x="1" y="1" width="{W1}" height="{H1}" rx="13" fill="none" stroke="#5a1414" stroke-width="1.5">
-      <animate attributeName="stroke" values="#5a1414;#ff4040;#5a1414;#5a1414"
-               keyTimes="0;.015;.12;1" dur="12s" repeatCount="indefinite"/>
-    </rect>
-
-    <!-- light running along the border -->
-    <rect x="1" y="1" width="{W1}" height="{H1}" rx="13" fill="none" stroke="#ff4d4d"
-          stroke-width="2" pathLength="100" stroke-dasharray="12 88" stroke-linecap="round"
-          filter="url(#glow)">
-      <animate attributeName="stroke-dashoffset" from="0" to="-100" dur="6s"
-               begin="{DELAY}s" repeatCount="indefinite"/>
-    </rect>
+    <rect x=".5" y=".5" width="{W1}" height="{H1}" rx="11.5" fill="none" stroke="{BORDER}"/>
   </g>
 </svg>
 """
