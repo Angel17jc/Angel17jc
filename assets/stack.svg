@@ -3,50 +3,32 @@
   <title>Tech stack</title>
   <defs>
     <clipPath id="frame"><rect x="0" y="0" width="900" height="550" rx="16"/></clipPath>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#140606"/>
-      <stop offset="1" stop-color="#050202"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#161b22"/>
+      <stop offset="1" stop-color="#0d1117"/>
     </linearGradient>
-    <radialGradient id="ember" cx="50%" cy="50%" r="50%">
-      <stop offset="0%"   stop-color="#ff2b2b" stop-opacity=".3"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    <radialGradient id="corner" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#4f8ff7" stop-opacity=".10"/>
+      <stop offset="1" stop-color="#4f8ff7" stop-opacity="0"/>
     </radialGradient>
-    <filter id="glow" x="-10%" y="-60%" width="120%" height="220%">
-      <feGaussianBlur stdDeviation="2.2" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
+    <linearGradient id="accent" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8ff7"/><stop offset="1" stop-color="#7c6cf2"/></linearGradient>
   </defs>
 
   <style>
-    text  { font-family: Verdana, 'DejaVu Sans', sans-serif; }
-    .lbl  { fill: #ffffff; font-size: 13px; font-weight: bold; letter-spacing: 2px; }
-    .chip { fill: #ff8a8a; font-size: 12.5px; font-weight: bold; }
+    text  { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
+    .lbl  { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; fill: #e6edf3; font-size: 12.5px; letter-spacing: 1.5px; }
+    .chip { fill: #a5c8ff; font-size: 12.5px; font-weight: 500; }
   </style>
 
   <g clip-path="url(#frame)">
     <rect width="900" height="550" fill="url(#bg)"/>
-
-    <!-- ember pulsing behind the card -->
-    <ellipse cx="450" cy="275" rx="520" ry="335" fill="url(#ember)">
-      <animate attributeName="opacity" values=".5;1;.5" dur="3.4s" repeatCount="indefinite"/>
-    </ellipse>
+    <ellipse cx="900" cy="0" rx="420" ry="260" fill="url(#corner)"/>
 
     <g>
-      <!-- row frame with a light running along its border -->
-      <rect x="30" y="28" width="840" height="62" rx="12" fill="#140606" fill-opacity=".85"
-            stroke="#3a0d0d"/>
-      <rect x="30" y="28" width="840" height="62" rx="12" fill="none" stroke="#ff4d4d"
-            stroke-width="1.5" pathLength="100" stroke-dasharray="8 92" stroke-linecap="round"
-            opacity=".8" filter="url(#glow)">
-        <animate attributeName="stroke-dashoffset" from="0" to="-100" dur="9s"
-                 begin="-0.0s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="48" y="55.0" width="8" height="8" fill="#ff2f2f"
-            transform="rotate(45 52 59.0)">
-        <animate attributeName="opacity" values=".55;1;.55" dur="3.4s"
-                 begin="-0.0s" repeatCount="indefinite"/>
-      </rect>
-      <text x="72" y="64.0" class="lbl">FRONTEND</text>
+      <rect x="30" y="28" width="840" height="62" rx="10" fill="#161b22" fill-opacity=".7"
+            stroke="#21262d"/>
+      <rect x="46" y="50.0" width="3" height="18" rx="1.5" fill="url(#accent)"/>
+      <text x="62" y="63.5" class="lbl">FRONTEND</text>
       <g>
         <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.308;1" dur="0.65s" fill="freeze"/>
         <animateTransform attributeName="transform" type="translate" values="0 8;0 8;0 0" keyTimes="0;0.308;1" dur="0.65s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
@@ -75,21 +57,10 @@
     </g>
 
     <g>
-      <!-- row frame with a light running along its border -->
-      <rect x="30" y="100" width="840" height="62" rx="12" fill="#140606" fill-opacity=".85"
-            stroke="#3a0d0d"/>
-      <rect x="30" y="100" width="840" height="62" rx="12" fill="none" stroke="#ff4d4d"
-            stroke-width="1.5" pathLength="100" stroke-dasharray="8 92" stroke-linecap="round"
-            opacity=".8" filter="url(#glow)">
-        <animate attributeName="stroke-dashoffset" from="0" to="-100" dur="9s"
-                 begin="-1.1s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="48" y="127.0" width="8" height="8" fill="#ff2f2f"
-            transform="rotate(45 52 131.0)">
-        <animate attributeName="opacity" values=".55;1;.55" dur="3.4s"
-                 begin="-1.1s" repeatCount="indefinite"/>
-      </rect>
-      <text x="72" y="136.0" class="lbl">BACKEND</text>
+      <rect x="30" y="100" width="840" height="62" rx="10" fill="#161b22" fill-opacity=".7"
+            stroke="#21262d"/>
+      <rect x="46" y="122.0" width="3" height="18" rx="1.5" fill="url(#accent)"/>
+      <text x="62" y="135.5" class="lbl">BACKEND</text>
       <g>
         <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.500;1" dur="0.90s" fill="freeze"/>
         <animateTransform attributeName="transform" type="translate" values="0 8;0 8;0 0" keyTimes="0;0.500;1" dur="0.90s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
@@ -123,21 +94,10 @@
     </g>
 
     <g>
-      <!-- row frame with a light running along its border -->
-      <rect x="30" y="172" width="840" height="62" rx="12" fill="#140606" fill-opacity=".85"
-            stroke="#3a0d0d"/>
-      <rect x="30" y="172" width="840" height="62" rx="12" fill="none" stroke="#ff4d4d"
-            stroke-width="1.5" pathLength="100" stroke-dasharray="8 92" stroke-linecap="round"
-            opacity=".8" filter="url(#glow)">
-        <animate attributeName="stroke-dashoffset" from="0" to="-100" dur="9s"
-                 begin="-2.2s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="48" y="199.0" width="8" height="8" fill="#ff2f2f"
-            transform="rotate(45 52 203.0)">
-        <animate attributeName="opacity" values=".55;1;.55" dur="3.4s"
-                 begin="-2.2s" repeatCount="indefinite"/>
-      </rect>
-      <text x="72" y="208.0" class="lbl">APIS</text>
+      <rect x="30" y="172" width="840" height="62" rx="10" fill="#161b22" fill-opacity=".7"
+            stroke="#21262d"/>
+      <rect x="46" y="194.0" width="3" height="18" rx="1.5" fill="url(#accent)"/>
+      <text x="62" y="207.5" class="lbl">APIS</text>
       <g>
         <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.625;1" dur="1.20s" fill="freeze"/>
         <animateTransform attributeName="transform" type="translate" values="0 8;0 8;0 0" keyTimes="0;0.625;1" dur="1.20s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
@@ -146,33 +106,22 @@
       <g>
         <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.640;1" dur="1.25s" fill="freeze"/>
         <animateTransform attributeName="transform" type="translate" values="0 8;0 8;0 0" keyTimes="0;0.640;1" dur="1.25s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
-        <rect x="260" y="188.0" width="56" height="30" rx="15" fill="#1c0808" stroke="#7a1414"/>
-        <text x="288.0" y="207.5" text-anchor="middle" class="chip">REST</text>
+        <rect x="260" y="188.0" width="58" height="30" rx="15" fill="#4f8ff7" fill-opacity=".10" stroke="#4f8ff7" stroke-opacity=".30"/>
+        <text x="289.0" y="207.5" text-anchor="middle" class="chip">REST</text>
       </g>
       <g>
         <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.654;1" dur="1.30s" fill="freeze"/>
         <animateTransform attributeName="transform" type="translate" values="0 8;0 8;0 0" keyTimes="0;0.654;1" dur="1.30s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
-        <rect x="326" y="188.0" width="102" height="30" rx="15" fill="#1c0808" stroke="#7a1414"/>
-        <text x="377.0" y="207.5" text-anchor="middle" class="chip">WebSockets</text>
+        <rect x="328" y="188.0" width="102" height="30" rx="15" fill="#4f8ff7" fill-opacity=".10" stroke="#4f8ff7" stroke-opacity=".30"/>
+        <text x="379.0" y="207.5" text-anchor="middle" class="chip">WebSockets</text>
       </g>
     </g>
 
     <g>
-      <!-- row frame with a light running along its border -->
-      <rect x="30" y="244" width="840" height="62" rx="12" fill="#140606" fill-opacity=".85"
-            stroke="#3a0d0d"/>
-      <rect x="30" y="244" width="840" height="62" rx="12" fill="none" stroke="#ff4d4d"
-            stroke-width="1.5" pathLength="100" stroke-dasharray="8 92" stroke-linecap="round"
-            opacity=".8" filter="url(#glow)">
-        <animate attributeName="stroke-dashoffset" from="0" to="-100" dur="9s"
-                 begin="-3.3s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="48" y="271.0" width="8" height="8" fill="#ff2f2f"
-            transform="rotate(45 52 275.0)">
-        <animate attributeName="opacity" values=".55;1;.55" dur="3.4s"
-                 begin="-3.3s" repeatCount="indefinite"/>
-      </rect>
-      <text x="72" y="280.0" class="lbl">DATA</text>
+      <rect x="30" y="244" width="840" height="62" rx="10" fill="#161b22" fill-opacity=".7"
+            stroke="#21262d"/>
+      <rect x="46" y="266.0" width="3" height="18" rx="1.5" fill="url(#accent)"/>
+      <text x="62" y="279.5" class="lbl">DATA</text>
       <g>
         <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.667;1" dur="1.35s" fill="freeze"/>
         <animateTransform attributeName="transform" type="translate" values="0 8;0 8;0 0" keyTimes="0;0.667;1" dur="1.35s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
@@ -191,33 +140,22 @@
       <g>
         <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.700;1" dur="1.50s" fill="freeze"/>
         <animateTransform attributeName="transform" type="translate" values="0 8;0 8;0 0" keyTimes="0;0.700;1" dur="1.50s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
-        <rect x="368" y="260.0" width="79" height="30" rx="15" fill="#1c0808" stroke="#7a1414"/>
-        <text x="407.5" y="279.5" text-anchor="middle" class="chip">TypeORM</text>
+        <rect x="368" y="260.0" width="80" height="30" rx="15" fill="#4f8ff7" fill-opacity=".10" stroke="#4f8ff7" stroke-opacity=".30"/>
+        <text x="408.0" y="279.5" text-anchor="middle" class="chip">TypeORM</text>
       </g>
       <g>
         <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.710;1" dur="1.55s" fill="freeze"/>
         <animateTransform attributeName="transform" type="translate" values="0 8;0 8;0 0" keyTimes="0;0.710;1" dur="1.55s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
-        <rect x="457" y="260.0" width="72" height="30" rx="15" fill="#1c0808" stroke="#7a1414"/>
-        <text x="493.0" y="279.5" text-anchor="middle" class="chip">Prisma</text>
+        <rect x="458" y="260.0" width="72" height="30" rx="15" fill="#4f8ff7" fill-opacity=".10" stroke="#4f8ff7" stroke-opacity=".30"/>
+        <text x="494.0" y="279.5" text-anchor="middle" class="chip">Prisma</text>
       </g>
     </g>
 
     <g>
-      <!-- row frame with a light running along its border -->
-      <rect x="30" y="316" width="840" height="62" rx="12" fill="#140606" fill-opacity=".85"
-            stroke="#3a0d0d"/>
-      <rect x="30" y="316" width="840" height="62" rx="12" fill="none" stroke="#ff4d4d"
-            stroke-width="1.5" pathLength="100" stroke-dasharray="8 92" stroke-linecap="round"
-            opacity=".8" filter="url(#glow)">
-        <animate attributeName="stroke-dashoffset" from="0" to="-100" dur="9s"
-                 begin="-4.4s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="48" y="343.0" width="8" height="8" fill="#ff2f2f"
-            transform="rotate(45 52 347.0)">
-        <animate attributeName="opacity" values=".55;1;.55" dur="3.4s"
-                 begin="-4.4s" repeatCount="indefinite"/>
-      </rect>
-      <text x="72" y="352.0" class="lbl">DEVOPS</text>
+      <rect x="30" y="316" width="840" height="62" rx="10" fill="#161b22" fill-opacity=".7"
+            stroke="#21262d"/>
+      <rect x="46" y="338.0" width="3" height="18" rx="1.5" fill="url(#accent)"/>
+      <text x="62" y="351.5" class="lbl">DEVOPS</text>
       <g>
         <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.719;1" dur="1.60s" fill="freeze"/>
         <animateTransform attributeName="transform" type="translate" values="0 8;0 8;0 0" keyTimes="0;0.719;1" dur="1.60s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
@@ -241,51 +179,29 @@
     </g>
 
     <g>
-      <!-- row frame with a light running along its border -->
-      <rect x="30" y="388" width="840" height="62" rx="12" fill="#140606" fill-opacity=".85"
-            stroke="#3a0d0d"/>
-      <rect x="30" y="388" width="840" height="62" rx="12" fill="none" stroke="#ff4d4d"
-            stroke-width="1.5" pathLength="100" stroke-dasharray="8 92" stroke-linecap="round"
-            opacity=".8" filter="url(#glow)">
-        <animate attributeName="stroke-dashoffset" from="0" to="-100" dur="9s"
-                 begin="-5.5s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="48" y="415.0" width="8" height="8" fill="#ff2f2f"
-            transform="rotate(45 52 419.0)">
-        <animate attributeName="opacity" values=".55;1;.55" dur="3.4s"
-                 begin="-5.5s" repeatCount="indefinite"/>
-      </rect>
-      <text x="72" y="424.0" class="lbl">AUTH</text>
+      <rect x="30" y="388" width="840" height="62" rx="10" fill="#161b22" fill-opacity=".7"
+            stroke="#21262d"/>
+      <rect x="46" y="410.0" width="3" height="18" rx="1.5" fill="url(#accent)"/>
+      <text x="62" y="423.5" class="lbl">AUTH</text>
       <g>
         <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.750;1" dur="1.80s" fill="freeze"/>
         <animateTransform attributeName="transform" type="translate" values="0 8;0 8;0 0" keyTimes="0;0.750;1" dur="1.80s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
-        <rect x="206" y="404.0" width="49" height="30" rx="15" fill="#1c0808" stroke="#7a1414"/>
-        <text x="230.5" y="423.5" text-anchor="middle" class="chip">JWT</text>
+        <rect x="206" y="404.0" width="50" height="30" rx="15" fill="#4f8ff7" fill-opacity=".10" stroke="#4f8ff7" stroke-opacity=".30"/>
+        <text x="231.0" y="423.5" text-anchor="middle" class="chip">JWT</text>
       </g>
       <g>
         <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.757;1" dur="1.85s" fill="freeze"/>
         <animateTransform attributeName="transform" type="translate" values="0 8;0 8;0 0" keyTimes="0;0.757;1" dur="1.85s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
-        <rect x="265" y="404.0" width="110" height="30" rx="15" fill="#1c0808" stroke="#7a1414"/>
-        <text x="320.0" y="423.5" text-anchor="middle" class="chip">Passport.js</text>
+        <rect x="266" y="404.0" width="109" height="30" rx="15" fill="#4f8ff7" fill-opacity=".10" stroke="#4f8ff7" stroke-opacity=".30"/>
+        <text x="320.5" y="423.5" text-anchor="middle" class="chip">Passport.js</text>
       </g>
     </g>
 
     <g>
-      <!-- row frame with a light running along its border -->
-      <rect x="30" y="460" width="840" height="62" rx="12" fill="#140606" fill-opacity=".85"
-            stroke="#3a0d0d"/>
-      <rect x="30" y="460" width="840" height="62" rx="12" fill="none" stroke="#ff4d4d"
-            stroke-width="1.5" pathLength="100" stroke-dasharray="8 92" stroke-linecap="round"
-            opacity=".8" filter="url(#glow)">
-        <animate attributeName="stroke-dashoffset" from="0" to="-100" dur="9s"
-                 begin="-6.6s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="48" y="487.0" width="8" height="8" fill="#ff2f2f"
-            transform="rotate(45 52 491.0)">
-        <animate attributeName="opacity" values=".55;1;.55" dur="3.4s"
-                 begin="-6.6s" repeatCount="indefinite"/>
-      </rect>
-      <text x="72" y="496.0" class="lbl">ALSO USED</text>
+      <rect x="30" y="460" width="840" height="62" rx="10" fill="#161b22" fill-opacity=".7"
+            stroke="#21262d"/>
+      <rect x="46" y="482.0" width="3" height="18" rx="1.5" fill="url(#accent)"/>
+      <text x="62" y="495.5" class="lbl">ALSO USED</text>
       <g>
         <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.763;1" dur="1.90s" fill="freeze"/>
         <animateTransform attributeName="transform" type="translate" values="0 8;0 8;0 0" keyTimes="0;0.763;1" dur="1.90s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
@@ -313,10 +229,6 @@
       </g>
     </g>
 
-    <!-- the frame lights up with the banner 12s surge -->
-    <rect width="900" height="550" fill="none" stroke="#7a1414" stroke-width="2" rx="16">
-      <animate attributeName="stroke" values="#7a1414;#ff4040;#7a1414;#7a1414"
-               keyTimes="0;.015;.12;1" dur="12s" repeatCount="indefinite"/>
-    </rect>
+    <rect x=".5" y=".5" width="899" height="549" rx="15.5" fill="none" stroke="#30363d"/>
   </g>
 </svg>

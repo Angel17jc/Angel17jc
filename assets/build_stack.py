@@ -1,22 +1,26 @@
 # -*- coding: utf-8 -*-
-"""Builds assets/stack.svg: the tech stack as one animated card.
+"""Builds assets/stack.svg: the tech stack as one card.
 
 Usage:  python build_stack.py <output.svg>
 
 Icons come from skillicons.dev and are embedded as data URIs, because
 GitHub (camo) blocks external references inside an SVG. Tools without an
 icon are drawn as chips. Every item is visible by default; the cascade
-only animates its entrance.
+only animates its entrance. Colors come from theme.py.
 """
 import base64
 import sys
 import urllib.request
 from xml.sax.saxutils import escape
 
+from theme import (ACCENT, ACCENT_SOFT, BG, BORDER, BORDER_SOFT, FONT, MONO, SURFACE, TEXT,
+                   accent_gradient)
+
 W = 900
 ROW_H, ROW_GAP, TOP = 62, 10, 28
 ICON, ICON_STEP = 44, 54
 ITEMS_X = 206
+CHIP_CHAR_W = 7.4     # average width of a 12.5px sans-serif character
 
 # (label, skillicons ids, chips for tools without an icon)
 ROWS = [
@@ -66,80 +70,59 @@ def rows_markup():
             x += ICON_STEP
             j += 1
         for chip in chips:
-            w = round(len(chip) * 7.6 + 26)
+            w = round(len(chip) * CHIP_CHAR_W + 28)
             items.append(
                 '<g>\n        %s\n'
-                '        <rect x="%d" y="%.1f" width="%d" height="30" rx="15" fill="#1c0808"'
-                ' stroke="#7a1414"/>\n'
+                '        <rect x="%d" y="%.1f" width="%d" height="30" rx="15" fill="%s"'
+                ' fill-opacity=".10" stroke="%s" stroke-opacity=".30"/>\n'
                 '        <text x="%.1f" y="%.1f" text-anchor="middle" class="chip">%s</text>\n'
-                '      </g>' % (entrance(j), x, cy - 15, w, x + w / 2.0, cy + 4.5, escape(chip)))
+                '      </g>' % (entrance(j), x, cy - 15, w, ACCENT, ACCENT,
+                                x + w / 2.0, cy + 4.5, escape(chip)))
             x += w + 10
             j += 1
         out.append(ROW.format(
-            y0=y0, cy=cy, ty=cy + 5, h=ROW_H, rw=W - 60, dy=cy - 4,
-            label=escape(label), delay=-1.1 * i, items="\n      ".join(items)))
+            y0=y0, ty=cy + 4.5, h=ROW_H, rw=W - 60, by=cy - 9,
+            label=escape(label), items="\n      ".join(items)))
     return "\n\n    ".join(out)
 
 
 ROW = """<g>
-      <!-- row frame with a light running along its border -->
-      <rect x="30" y="{y0}" width="{rw}" height="{h}" rx="12" fill="#140606" fill-opacity=".85"
-            stroke="#3a0d0d"/>
-      <rect x="30" y="{y0}" width="{rw}" height="{h}" rx="12" fill="none" stroke="#ff4d4d"
-            stroke-width="1.5" pathLength="100" stroke-dasharray="8 92" stroke-linecap="round"
-            opacity=".8" filter="url(#glow)">
-        <animate attributeName="stroke-dashoffset" from="0" to="-100" dur="9s"
-                 begin="{delay:.1f}s" repeatCount="indefinite"/>
-      </rect>
-      <rect x="{lx}" y="{dy}" width="8" height="8" fill="#ff2f2f"
-            transform="rotate(45 {dcx} {cy})">
-        <animate attributeName="opacity" values=".55;1;.55" dur="3.4s"
-                 begin="{delay:.1f}s" repeatCount="indefinite"/>
-      </rect>
-      <text x="72" y="{ty}" class="lbl">{label}</text>
+      <rect x="30" y="{y0}" width="{rw}" height="{h}" rx="10" fill="%s" fill-opacity=".7"
+            stroke="%s"/>
+      <rect x="46" y="{by}" width="3" height="18" rx="1.5" fill="url(#accent)"/>
+      <text x="62" y="{ty}" class="lbl">{label}</text>
       {items}
-    </g>""".replace("{lx}", "48").replace("{dcx}", "52")
+    </g>""" % (SURFACE, BORDER_SOFT)
 
 TPL = """<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Tech stack">
   <title>Tech stack</title>
   <defs>
     <clipPath id="frame"><rect x="0" y="0" width="{W}" height="{H}" rx="16"/></clipPath>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#140606"/>
-      <stop offset="1" stop-color="#050202"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="{SURFACE}"/>
+      <stop offset="1" stop-color="{BG}"/>
     </linearGradient>
-    <radialGradient id="ember" cx="50%" cy="50%" r="50%">
-      <stop offset="0%"   stop-color="#ff2b2b" stop-opacity=".3"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    <radialGradient id="corner" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="{ACCENT}" stop-opacity=".10"/>
+      <stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/>
     </radialGradient>
-    <filter id="glow" x="-10%" y="-60%" width="120%" height="220%">
-      <feGaussianBlur stdDeviation="2.2" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
+    {ACCENT_GRAD}
   </defs>
 
   <style>
-    text  {{ font-family: Verdana, 'DejaVu Sans', sans-serif; }}
-    .lbl  {{ fill: #ffffff; font-size: 13px; font-weight: bold; letter-spacing: 2px; }}
-    .chip {{ fill: #ff8a8a; font-size: 12.5px; font-weight: bold; }}
+    text  {{ font-family: {FONT}; }}
+    .lbl  {{ font-family: {MONO}; fill: {TEXT}; font-size: 12.5px; letter-spacing: 1.5px; }}
+    .chip {{ fill: {ACCENT_SOFT}; font-size: 12.5px; font-weight: 500; }}
   </style>
 
   <g clip-path="url(#frame)">
     <rect width="{W}" height="{H}" fill="url(#bg)"/>
-
-    <!-- ember pulsing behind the card -->
-    <ellipse cx="{CX}" cy="{CY}" rx="520" ry="{RY}" fill="url(#ember)">
-      <animate attributeName="opacity" values=".5;1;.5" dur="3.4s" repeatCount="indefinite"/>
-    </ellipse>
+    <ellipse cx="{W}" cy="0" rx="420" ry="260" fill="url(#corner)"/>
 
     {ROWS}
 
-    <!-- the frame lights up with the banner 12s surge -->
-    <rect width="{W}" height="{H}" fill="none" stroke="#7a1414" stroke-width="2" rx="16">
-      <animate attributeName="stroke" values="#7a1414;#ff4040;#7a1414;#7a1414"
-               keyTimes="0;.015;.12;1" dur="12s" repeatCount="indefinite"/>
-    </rect>
+    <rect x=".5" y=".5" width="{W1}" height="{H1}" rx="15.5" fill="none" stroke="{BORDER}"/>
   </g>
 </svg>
 """
@@ -147,7 +130,10 @@ TPL = """<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/
 
 def main():
     h = TOP * 2 + len(ROWS) * (ROW_H + ROW_GAP) - ROW_GAP
-    svg = TPL.format(W=W, H=h, CX=W // 2, CY=h // 2, RY=h // 2 + 60, ROWS=rows_markup())
+    svg = TPL.format(W=W, H=h, W1=W - 1, H1=h - 1, ROWS=rows_markup(),
+                     ACCENT=ACCENT, ACCENT_SOFT=ACCENT_SOFT, BG=BG, BORDER=BORDER,
+                     SURFACE=SURFACE, TEXT=TEXT, FONT=FONT, MONO=MONO,
+                     ACCENT_GRAD=accent_gradient("accent", x2="0", y2="1"))
     with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as f:
         f.write(svg)
     print("written %s  (%.0f KB)" % (sys.argv[1], len(svg.encode("utf-8")) / 1024.0))
