@@ -6,9 +6,12 @@ Usage:  python build_typing.py <output.svg>
 Each phrase is revealed by clipping the text character by character
 (clipPath with a discrete animation). textLength fixes the width of every
 character, so the clip and the cursor line up with any monospace font.
+Colors come from theme.py, with a light variant for GitHub's light theme.
 """
 import sys
 from xml.sax.saxutils import escape
+
+from theme import ACCENT, L_ACCENT, L_TEXT, MONO, TEXT
 
 W, H = 720, 56
 FS = 22                   # font size
@@ -20,7 +23,7 @@ HOLD = 1.9                # pause with the full phrase
 ERASE = 0.03              # seconds per character when erasing
 GAP = 0.35                # pause with an empty line
 
-# whatever comes before " · " is painted red
+# whatever comes before " · " is painted in the accent color
 PHRASES = [
     "Frontend · React + TypeScript + Tailwind",
     "Backend · Node.js + NestJS + Express",
@@ -64,7 +67,7 @@ def discrete(attr, pts, total, fmt):
 
 
 def phrase_text(p):
-    """Text with the category in red if the phrase has one."""
+    """Text with the category in the accent color if the phrase has one."""
     if " · " in p:
         head, tail = p.split(" · ", 1)
         return ('<tspan class="hi">%s</tspan><tspan class="lo"> · %s</tspan>'
@@ -95,6 +98,7 @@ def main():
         W=W, H=H, FS=FS, X0=X0, Y=BASE_Y, TX=TX, CW=round(CW - 2, 1),
         CY=BASE_Y - FS + 3, CH=FS + 2,
         CLIPS="\n    ".join(clips), TEXTS="\n    ".join(texts), CURSOR=cursor,
+        ACCENT=ACCENT, TEXT=TEXT, L_ACCENT=L_ACCENT, L_TEXT=L_TEXT, MONO=MONO,
         LABEL=escape(" | ".join(PHRASES)))
     with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as f:
         f.write(svg)
@@ -104,42 +108,30 @@ TPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W
      role="img" aria-label="{LABEL}">
   <title>{LABEL}</title>
   <defs>
-    <filter id="glow" x="-10%" y="-60%" width="120%" height="220%">
-      <feGaussianBlur stdDeviation="2.6" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
     {CLIPS}
   </defs>
 
   <style>
-    text {{ font-family: Consolas, 'DejaVu Sans Mono', 'Courier New', monospace;
-            font-size: {FS}px; }}
-    .hi {{ fill: #ff4d4d; }}
-    .lo {{ fill: #e8dada; }}
-    .cur {{ fill: #ff2f2f; }}
-    .fx {{ filter: url(#glow); }}
+    text {{ font-family: {MONO}; font-size: {FS}px; }}
+    .hi  {{ fill: {ACCENT}; }}
+    .lo  {{ fill: {TEXT}; }}
+    .cur {{ fill: {ACCENT}; }}
     @media (prefers-color-scheme: light) {{
-      .hi {{ fill: #d11a1a; }}
-      .lo {{ fill: #2a1c1c; }}
-      .fx {{ filter: none; }}
+      .hi, .cur {{ fill: {L_ACCENT}; }}
+      .lo {{ fill: {L_TEXT}; }}
     }}
   </style>
 
-  <g class="fx">
-    <!-- fixed prompt pulsing like the banner ember -->
-    <text x="{X0}" y="{Y}" class="hi" font-weight="bold">&gt;
-      <animate attributeName="opacity" values=".45;1;.45" dur="3.4s" repeatCount="indefinite"/>
-    </text>
+  <text x="{X0}" y="{Y}" class="hi" font-weight="bold">&gt;</text>
 
-    {TEXTS}
+  {TEXTS}
 
-    <!-- cursor: follows the last character and blinks -->
-    <rect class="cur" x="{TX}" y="{CY}" width="{CW}" height="{CH}" rx="1" opacity=".85">
-      {CURSOR}
-      <animate attributeName="opacity" values=".9;.9;0;0" keyTimes="0;.5;.5;1"
-               dur="0.9s" repeatCount="indefinite"/>
-    </rect>
-  </g>
+  <!-- cursor: follows the last character and blinks -->
+  <rect class="cur" x="{TX}" y="{CY}" width="{CW}" height="{CH}" rx="1" opacity=".85">
+    {CURSOR}
+    <animate attributeName="opacity" values=".9;.9;0;0" keyTimes="0;.5;.5;1"
+             dur="0.9s" repeatCount="indefinite"/>
+  </rect>
 </svg>
 """
 
