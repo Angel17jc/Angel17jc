@@ -1,52 +1,43 @@
 # -*- coding: utf-8 -*-
-"""Builds assets/banner.svg: animated banner with a pseudo-3D effect.
+"""Builds assets/banner.svg: the profile banner with the black clover emblem.
 
-Usage:  python build_banner.py <background.png> <clover.png> <output.svg>
-        (the current banner: python build_banner.py LIBE.jpg CLOVER.png banner.svg)
+Usage:  python build_banner.py <clover.png> <output.svg>
+        (the current banner: python build_banner.py CLOVER.png banner.svg)
 
-Both images are embedded as data URIs because GitHub (camo) blocks external
-references inside an SVG. The portrait is the five-leaf black clover cut out
-of CLOVER.png, keeping its rough edges and scratches. The animation uses SMIL,
-which is what already works in the README (readme-typing-svg).
+The clover is embedded as a data URI because GitHub (camo) blocks external
+references inside an SVG. It is cut out of CLOVER.png keeping its rough
+edges and scratches. Motion is deliberately quiet: the emblem and its ring
+turn slowly and the text fades in once (SMIL, which GitHub renders).
 """
 import base64
 import io
-import random
 import sys
+from xml.sax.saxutils import escape
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw
+
+from theme import (ACCENT, ACCENT_2, ACCENT_SOFT, BG, BORDER, FONT, MONO, MUTED,
+                   TEXT, accent_gradient, fade_in)
 
 W, H = 1000, 320          # banner canvas
-FACE_R = 104              # radius of the circular portrait
+FACE_R = 104              # radius of the emblem disc
 FACE_CX, FACE_CY = 208, 160
-SURGE = 12.0              # how often (seconds) the surge fires
+CLOVER_SIZE = 186         # side of the clover image, so its leaves reach the ring
+
+TEXT_X = 452
+KICKER = "SOFTWARE ENGINEERING · ULEAM"
+TITLE = "Software Developer"
+SUBTITLE = "Frontend · Backend · Full Stack · Cloud · DevOps"
+PILLS = ["TypeScript", "React", "NestJS", "PostgreSQL", "Docker"]
+PILL_CHAR_W = 6.6         # average width of a 12.5px sans-serif character
+PILL_PAD = 12
+PILL_GAP = 8
 
 
-def _b64(img, fmt="JPEG", **kw):
+def _b64(img, fmt="PNG", **kw):
     buf = io.BytesIO()
     img.save(buf, fmt, **kw)
-    mime = "jpeg" if fmt == "JPEG" else fmt.lower()
-    return "data:image/%s;base64,%s" % (mime, base64.b64encode(buf.getvalue()).decode())
-
-
-def build_bg(path):
-    """Background: landscape crop, darkened and slightly blurred (adds depth)."""
-    im = Image.open(path).convert("RGB")
-    # center crop with the banner ratio, 15% wider for the parallax
-    tw, th = int(W * 1.15), int(H * 1.15)
-    scale = max(tw / im.width, th / im.height)
-    im = im.resize((max(1, int(im.width * scale)), max(1, int(im.height * scale))), Image.LANCZOS)
-    left = (im.width - tw) // 2
-    top = int((im.height - th) * BG_FOCUS_Y)    # eye/fangs band
-    im = im.crop((left, top, left + tw, top + th))
-    im = im.filter(ImageFilter.GaussianBlur(1.6))
-    im = Image.eval(im, lambda v: int(v * BG_DARKEN))   # so it does not fight with the text
-    return _b64(im, "JPEG", quality=78, optimize=True)
-
-
-BG_FOCUS_Y = 0.62         # which vertical band of the background is cropped, 0..1
-BG_DARKEN = 0.50          # how much the background is darkened
-CLOVER_SIZE = 186         # side of the clover image, so its leaves reach the ring
+    return "data:image/%s;base64,%s" % (fmt.lower(), base64.b64encode(buf.getvalue()).decode())
 
 
 def build_clover(path):
@@ -75,318 +66,135 @@ def build_clover(path):
     return _b64(square, "PNG", optimize=True)
 
 
+def pills():
+    """Tech pills under the subtitle, fading in one after another."""
+    out, x = [], TEXT_X
+    for i, name in enumerate(PILLS):
+        w = round(len(name) * PILL_CHAR_W + PILL_PAD * 2)
+        out.append(
+            '<g opacity="1">%s\n'
+            '      <rect x="%d" y="222" width="%d" height="28" rx="14" fill="%s" fill-opacity=".10"'
+            ' stroke="%s" stroke-opacity=".35"/>\n'
+            '      <text x="%.1f" y="240.5" text-anchor="middle" class="pill">%s</text>\n'
+            '    </g>' % (fade_in(0.7 + i * 0.08), x, w, ACCENT, ACCENT, x + w / 2.0, escape(name)))
+        x += w + PILL_GAP
+    return "\n    ".join(out)
+
+
 SVG = u"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
      viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img"
-     aria-label="Angel Conforme - animated banner">
-  <title>Angel Conforme</title>
+     aria-label="Angel Conforme - {TITLE}. {SUBTITLE}">
+  <title>Angel Conforme - {TITLE}</title>
   <defs>
     <clipPath id="frame"><rect x="0" y="0" width="{W}" height="{H}" rx="16"/></clipPath>
 
-    <radialGradient id="emberGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%"   stop-color="#ff2b2b" stop-opacity=".85"/>
-      <stop offset="45%"  stop-color="#c40d0d" stop-opacity=".35"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    <!-- dot grid, strongest around the emblem and fading towards the text -->
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.1" fill="#ffffff" fill-opacity=".09"/>
+    </pattern>
+    <radialGradient id="dotsFade" cx="{FCX}" cy="{FCY}" r="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0"  stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1"  stop-color="#fff" stop-opacity="0"/>
     </radialGradient>
+    <mask id="dotsMask"><rect width="{W}" height="{H}" fill="url(#dotsFade)"/></mask>
 
-    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%"   stop-color="#050202" stop-opacity="0"/>
-      <stop offset="55%"  stop-color="#050202" stop-opacity=".72"/>
-      <stop offset="100%" stop-color="#050202" stop-opacity=".93"/>
-    </linearGradient>
-
-    <radialGradient id="vignette" cx="50%" cy="50%" r="72%">
-      <stop offset="55%"  stop-color="#000" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#000" stop-opacity=".8"/>
+    <radialGradient id="glowA" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="{ACCENT}" stop-opacity=".28"/>
+      <stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/>
     </radialGradient>
-
-    <!-- core glow: white to red, fading out -->
-    <radialGradient id="eyeGlow">
-      <stop offset="0%"   stop-color="#fff0f0" stop-opacity=".95"/>
-      <stop offset="28%"  stop-color="#ff3b3b" stop-opacity=".75"/>
-      <stop offset="100%" stop-color="#ff0000" stop-opacity="0"/>
+    <radialGradient id="glowB" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="{ACCENT_2}" stop-opacity=".16"/>
+      <stop offset="1" stop-color="{ACCENT_2}" stop-opacity="0"/>
     </radialGradient>
-
-    <!-- shine sweep over the title, same as the name -->
-    <linearGradient id="titleShine" gradientUnits="userSpaceOnUse" x1="150" y1="0" x2="410" y2="0">
-      <stop offset="0"    stop-color="#ffffff"/>
-      <stop offset="0.42" stop-color="#ffffff"/>
-      <stop offset="0.5"  stop-color="#ff7a7a"/>
-      <stop offset="0.58" stop-color="#ffffff"/>
-      <stop offset="1"    stop-color="#ffffff"/>
-      <animate attributeName="x1" from="150" to="1000" dur="5.2s" repeatCount="indefinite"/>
-      <animate attributeName="x2" from="410" to="1260" dur="5.2s" repeatCount="indefinite"/>
-    </linearGradient>
 
     <!-- disc behind the clover -->
     <radialGradient id="disc">
-      <stop offset="0" stop-color="#3a0808"/>
-      <stop offset="1" stop-color="#070202"/>
+      <stop offset="0" stop-color="#1b2740"/>
+      <stop offset="1" stop-color="{BG}"/>
     </radialGradient>
 
-    <!-- the clover image, embedded once and drawn twice with <use> -->
+    {ACCENT_GRAD}
+
+    <!-- the clover image -->
     <image id="clover" xlink:href="{CLOVER}" x="{CO}" y="{CO}" width="{CS}" height="{CS}"/>
 
-    <!-- turns the white scratches red and leaves the black ink black -->
-    <filter id="redInk">
-      <feColorMatrix type="matrix"
-        values="1 0 0 0 0  .15 0 0 0 0  .15 0 0 0 0  0 0 0 1 0"/>
-    </filter>
-
-    <!-- sticker-like pale outline plus a red glow around the clover -->
+    <!-- pale sticker-like outline plus a soft blue glow around the clover -->
     <filter id="rim" x="-20%" y="-20%" width="140%" height="140%">
       <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="d1"/>
-      <feFlood flood-color="#e8dada"/><feComposite in2="d1" operator="in" result="edge"/>
-      <feMorphology in="SourceAlpha" operator="dilate" radius="4" result="d2"/>
-      <feFlood flood-color="#ff2f2f"/><feComposite in2="d2" operator="in" result="red"/>
-      <feGaussianBlur in="red" stdDeviation="6" result="glow"/>
+      <feFlood flood-color="{TEXT}"/><feComposite in2="d1" operator="in" result="edge"/>
+      <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="d2"/>
+      <feFlood flood-color="{ACCENT}" flood-opacity=".7"/><feComposite in2="d2" operator="in" result="tint"/>
+      <feGaussianBlur in="tint" stdDeviation="6" result="glow"/>
       <feMerge><feMergeNode in="glow"/><feMergeNode in="edge"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-
     <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="7"/>
-    </filter>
-    <filter id="textGlow" x="-25%" y="-60%" width="150%" height="220%">
-      <feGaussianBlur stdDeviation="3.2" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      <feGaussianBlur stdDeviation="14"/>
     </filter>
   </defs>
 
+  <style>
+    text    {{ font-family: {FONT}; }}
+    .kicker {{ font-family: {MONO}; fill: {ACCENT}; font-size: 13px; letter-spacing: 2.5px; }}
+    .title  {{ fill: {TEXT}; font-size: 40px; font-weight: 600; letter-spacing: -.3px; }}
+    .sub    {{ fill: {MUTED}; font-size: 15.5px; }}
+    .pill   {{ fill: {ACCENT_SOFT}; font-size: 12.5px; font-weight: 500; }}
+  </style>
+
   <g clip-path="url(#frame)">
-    <rect width="{W}" height="{H}" fill="#050202"/>
+    <rect width="{W}" height="{H}" fill="{BG}"/>
+    <rect width="{W}" height="{H}" fill="url(#dots)" mask="url(#dotsMask)"/>
 
-    <!-- LAYER 1 - background with slow parallax (moves little = feels "far") -->
-    <g>
-      <animateTransform attributeName="transform" type="translate"
-                        values="-38,-14; -8,-24; -38,-14" dur="19s"
-                        calcMode="spline" keyTimes="0;0.5;1"
-                        keySplines=".42 0 .58 1;.42 0 .58 1" repeatCount="indefinite"/>
-      <!-- very slow zoom: the camera moves in and out, never stops -->
-      <animateTransform attributeName="transform" type="scale" additive="sum"
-                        values="1;1.045;1" dur="27s"
-                        calcMode="spline" keyTimes="0;0.5;1"
-                        keySplines=".42 0 .58 1;.42 0 .58 1" repeatCount="indefinite"/>
-      <image xlink:href="{BG}" x="0" y="0" width="{BW}" height="{BH}"
-             preserveAspectRatio="xMidYMid slice" opacity=".85"/>
-    </g>
+    <!-- soft color behind the emblem and in the top right corner -->
+    <ellipse cx="{FCX}" cy="{FCY}" rx="300" ry="240" fill="url(#glowA)"/>
+    <ellipse cx="{W}" cy="0" rx="420" ry="260" fill="url(#glowB)"/>
 
-    <!-- ember pulsing behind the portrait -->
-    <ellipse cx="{FCX}" cy="{FCY}" rx="190" ry="150" fill="url(#emberGlow)">
-      <animate attributeName="opacity" values=".45;.9;.45" dur="3.4s" repeatCount="indefinite"/>
-      <animateTransform attributeName="transform" type="scale" additive="sum"
-                        values="1;1.07;1" dur="3.4s" repeatCount="indefinite"/>
-    </ellipse>
-
-    <!-- gradient separating the portrait from the text -->
-    <rect width="{W}" height="{H}" fill="url(#fade)"/>
-
-    <!-- LAYER 2 - clover portrait: floats and tilts (fake Y rotation) -->
-    <g>
-      <!-- vertical float -->
-      <animateTransform attributeName="transform" type="translate"
-                        values="0,0; 0,-9; 0,0" dur="5.5s"
-                        calcMode="spline" keyTimes="0;0.5;1"
-                        keySplines=".45 0 .55 1;.45 0 .55 1" repeatCount="indefinite"/>
-      <!-- tilt: horizontal scale + skew = fake 3D turn -->
+    <!-- emblem: disc, black clover turning slowly, thin rings -->
+    <circle cx="{FCX}" cy="{FCY}" r="{FRG}" fill="{ACCENT}" opacity=".16" filter="url(#soft)"/>
+    <circle cx="{FCX}" cy="{FCY}" r="{FR}" fill="url(#disc)"/>
+    <g transform="translate({FCX} {FCY})" filter="url(#rim)">
       <g>
-        <animateTransform attributeName="transform" type="matrix"
-                          values="1,0,0,1,0,0;
-                                  0.965,0.022,-0.014,1,7.1,-4.4;
-                                  1,0,0,1,0,0;
-                                  0.965,-0.022,0.014,1,-7.1,4.4;
-                                  1,0,0,1,0,0"
-                          dur="11s" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1"
-                          keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"
-                          repeatCount="indefinite"/>
-        <circle cx="{FCX}" cy="{FCY}" r="{FRG}" fill="#ff1e1e" opacity=".30" filter="url(#soft)"/>
-        <circle cx="{FCX}" cy="{FCY}" r="{FR}" fill="url(#disc)"/>
-        <!-- black clover: turns slowly, its scratches light up red on every surge -->
-        <g transform="translate({FCX} {FCY})" filter="url(#rim)">
-          <g>
-            <animateTransform attributeName="transform" type="rotate"
-                              from="0" to="360" dur="48s" repeatCount="indefinite"/>
-            <use xlink:href="#clover"/>
-            <use xlink:href="#clover" filter="url(#redInk)" opacity="0">
-              <animate attributeName="opacity" values="0;1;.15;0;0" keyTimes="0;.012;.06;.12;1"
-                       dur="{SURGE}s" repeatCount="indefinite"/>
-            </use>
-          </g>
-        </g>
-        <!-- the heart of the clover flares with the surge -->
-        <circle cx="{FCX}" cy="{FCY}" r="30" fill="url(#eyeGlow)" opacity="0">
-          <animate attributeName="opacity" values="0;1;.15;0;0" keyTimes="0;.012;.06;.12;1"
-                   dur="{SURGE}s" repeatCount="indefinite"/>
-        </circle>
-        <!-- outer ring that spins and breathes -->
-        <circle cx="{FCX}" cy="{FCY}" r="{FRR}" fill="none" stroke="#ff2f2f"
-                stroke-width="2" stroke-dasharray="26 14" opacity=".8">
-          <animateTransform attributeName="transform" type="rotate"
-                            from="0 {FCX} {FCY}" to="360 {FCX} {FCY}"
-                            dur="26s" repeatCount="indefinite"/>
-        </circle>
-        <!-- second ring spinning the other way: counter-rotation adds depth -->
-        <circle cx="{FCX}" cy="{FCY}" r="{FRR2}" fill="none" stroke="#ff5a5a"
-                stroke-width="1" stroke-dasharray="4 12" opacity=".55">
-          <animateTransform attributeName="transform" type="rotate"
-                            from="360 {FCX} {FCY}" to="0 {FCX} {FCY}"
-                            dur="17s" repeatCount="indefinite"/>
-        </circle>
-        <circle cx="{FCX}" cy="{FCY}" r="{FR}" fill="none" stroke="#ff6b6b" stroke-width="1.4">
-          <animate attributeName="opacity" values=".35;1;.35" dur="3.4s" repeatCount="indefinite"/>
-        </circle>
+        <animateTransform attributeName="transform" type="rotate"
+                          from="0" to="360" dur="90s" repeatCount="indefinite"/>
+        <use xlink:href="#clover"/>
       </g>
     </g>
+    <circle cx="{FCX}" cy="{FCY}" r="{FR}" fill="none" stroke="{BORDER}" stroke-width="1.5"/>
+    <circle cx="{FCX}" cy="{FCY}" r="{FRR}" fill="none" stroke="url(#accent)"
+            stroke-width="1.5" stroke-dasharray="3 9" stroke-linecap="round" opacity=".75">
+      <animateTransform attributeName="transform" type="rotate"
+                        from="0 {FCX} {FCY}" to="360 {FCX} {FCY}"
+                        dur="120s" repeatCount="indefinite"/>
+    </circle>
 
-    <!-- surge: shockwaves and arcs, visible only for an instant each cycle -->
-    <g>{SHOCK}</g>
-    <g>{ARCS}</g>
-
-    <!-- sparks in a real orbit around the portrait (animateMotion) -->
-    <g>{SPARKS}</g>
-
-    <!-- LAYER 3 - embers in front (move more = feel "close") -->
-    <g fill="#ff5a3c">{EMBERS}</g>
-
-    <!-- text (without the name: it is already at the top of the README) -->
-    <g filter="url(#textGlow)">
-      <text x="452" y="150" font-family="Verdana,DejaVu Sans,sans-serif" font-size="29"
-            font-weight="bold" fill="url(#titleShine)" letter-spacing="3.4">SOFTWARE DEVELOPER
-        <animate attributeName="opacity" values=".85;1;.85" dur="4.6s" repeatCount="indefinite"/>
-      </text>
+    <!-- text block fades in once -->
+    <g>
+      {TEXT_IN}
+      <text x="{TX}" y="96" class="kicker">{KICKER}</text>
+      <text x="{TX}" y="146" class="title">{TITLE}</text>
+      <rect x="{TX}" y="163" width="56" height="3" rx="1.5" fill="url(#accent)"/>
+      <text x="{TX}" y="196" class="sub">{SUBTITLE}</text>
     </g>
-    <rect x="452" y="170" width="0" height="2" fill="#ff2f2f">
-      <animate attributeName="width" values="0;420;420;0" keyTimes="0;.35;.8;1"
-               dur="6s" repeatCount="indefinite"/>
-    </rect>
-    <text x="454" y="202" font-family="Verdana,DejaVu Sans,sans-serif" font-size="14"
-          fill="#c9b8b8" letter-spacing="1.0">Frontend &#183; Backend &#183; Full Stack &#183; Cloud &#183; DevOps</text>
 
-    <!-- the whole frame lights up for a split second -->
-    <rect width="{W}" height="{H}" fill="#ff5252" opacity="0">
-      <animate attributeName="opacity" values="0;.14;0;0" keyTimes="0;.012;.07;1"
-               dur="{SURGE}s" repeatCount="indefinite"/>
-    </rect>
+    {PILLS}
 
-    <rect width="{W}" height="{H}" fill="url(#vignette)"/>
-    <rect width="{W}" height="{H}" fill="none" stroke="#7a1414" stroke-width="2" rx="16">
-      <animate attributeName="stroke" values="#7a1414;#ff4040;#7a1414;#7a1414"
-               keyTimes="0;.015;.12;1" dur="{SURGE}s" repeatCount="indefinite"/>
-    </rect>
+    <rect x=".5" y=".5" width="{W1}" height="{H1}" rx="15.5" fill="none" stroke="{BORDER}"/>
   </g>
 </svg>
 """
 
 
-def embers(n=13):
-    """Rising embers, each with its own rhythm."""
-    random.seed(7)
-    out = []
-    for i in range(n):
-        x = random.randint(30, W - 30)
-        r = round(random.uniform(1.0, 2.6), 1)
-        dur = round(random.uniform(6.0, 13.0), 1)
-        delay = round(random.uniform(0, 9.0), 1)
-        drift = random.randint(-26, 26)
-        out.append(
-            '<circle cx="%d" cy="%d" r="%s" opacity="0">'
-            '<animate attributeName="cy" values="%d;%d" dur="%ss" begin="%ss" repeatCount="indefinite"/>'
-            '<animate attributeName="cx" values="%d;%d" dur="%ss" begin="%ss" repeatCount="indefinite"/>'
-            '<animate attributeName="opacity" values="0;.9;.35;.8;.2;0" dur="%ss" begin="%ss" repeatCount="indefinite"/>'
-            '<animate attributeName="r" values="%s;%s;%s" dur="%ss" begin="%ss" repeatCount="indefinite"/>'
-            "</circle>"
-            % (x, H + 12, r, H + 12, -14, dur, delay, x, x + drift, dur, delay, dur, delay,
-               r, round(r * 1.6, 1), r, round(dur / 3.0, 1), delay)
-        )
-    return "".join(out)
-
-
-def shockwaves():
-    """Shockwaves coming out of the portrait on every surge.
-
-    They last a fraction of the cycle: the rest of the time they are
-    invisible, which is exactly what makes them stand out when they appear.
-    """
-    out = []
-    for i, (delay, w) in enumerate(((0, 3.2), (-0.45, 2.0))):
-        out.append(
-            '<circle cx="%d" cy="%d" r="%d" fill="none" stroke="#ff3b3b"'
-            ' stroke-width="%s" opacity="0">'
-            '<animate attributeName="r" values="%d;%d;%d;%d" keyTimes="0;.015;.13;1"'
-            ' dur="%ss" begin="%ss" repeatCount="indefinite" calcMode="spline"'
-            ' keySplines="0 0 1 1;.12 .7 .3 1;0 0 1 1"/>'
-            '<animate attributeName="opacity" values="0;.9;0;0" keyTimes="0;.015;.13;1"'
-            ' dur="%ss" begin="%ss" repeatCount="indefinite"/>'
-            '<animate attributeName="stroke-width" values="%s;%s;.4;.4" keyTimes="0;.015;.13;1"'
-            ' dur="%ss" begin="%ss" repeatCount="indefinite"/>'
-            "</circle>"
-            % (FACE_CX, FACE_CY, FACE_R, w,
-               FACE_R, FACE_R, FACE_R + 145, FACE_R + 145, SURGE, delay,
-               SURGE, delay, w, w, SURGE, delay)
-        )
-    return "".join(out)
-
-
-def sparks(n=5):
-    """Sparks travelling a real orbit around the portrait.
-
-    animateMotion over a circular path: each one with its own radius,
-    speed and starting point, so they do not form a pattern.
-    """
-    random.seed(13)
-    out = []
-    for i in range(n):
-        r = FACE_R + 14 + i * 7
-        dur = round(random.uniform(7.0, 15.0), 1)
-        begin = round(-random.uniform(0, dur), 1)
-        rad = round(random.uniform(1.4, 2.6), 1)
-        path = "M %d,%d A %d,%d 0 1,1 %d,%d A %d,%d 0 1,1 %d,%d" % (
-            FACE_CX, FACE_CY - r, r, r, FACE_CX, FACE_CY + r, r, r, FACE_CX, FACE_CY - r)
-        out.append(
-            '<circle r="%s" fill="#ffb08a" opacity=".9">'
-            '<animateMotion dur="%ss" begin="%ss" repeatCount="indefinite" path="%s"/>'
-            '<animate attributeName="opacity" values=".25;1;.4;.95;.25" dur="%ss"'
-            ' begin="%ss" repeatCount="indefinite"/>'
-            "</circle>" % (rad, dur, begin, path, round(dur / 2.5, 1), begin)
-        )
-    return "".join(out)
-
-
-def arcs(n=7):
-    """Jagged energy arcs that only appear during the surge."""
-    import math
-    random.seed(29)
-    out = []
-    for i in range(n):
-        a0 = random.uniform(0, math.pi * 2)
-        span = random.uniform(0.35, 0.85)
-        r0 = FACE_R + random.uniform(4, 26)
-        pts = []
-        steps = 6
-        for k in range(steps + 1):
-            a = a0 + span * k / float(steps)
-            rr = r0 + random.uniform(-9, 9)
-            pts.append("%.1f,%.1f" % (FACE_CX + rr * math.cos(a), FACE_CY + rr * math.sin(a)))
-        off = round(-random.uniform(0, 0.35), 2)
-        out.append(
-            '<polyline points="%s" fill="none" stroke="#ff8f6b" stroke-width="1.4"'
-            ' stroke-linecap="round" opacity="0">'
-            '<animate attributeName="opacity" values="0;.95;0;0" keyTimes="0;.012;.075;1"'
-            ' dur="%ss" begin="%ss" repeatCount="indefinite"/>'
-            "</polyline>" % (" ".join(pts), SURGE, off)
-        )
-    return "".join(out)
-
-
 def main():
-    bg_path, clover_path, out_path = sys.argv[1], sys.argv[2], sys.argv[3]
+    clover_path, out_path = sys.argv[1], sys.argv[2]
     svg = SVG.format(
-        W=W, H=H,
-        BW=int(W * 1.15), BH=int(H * 1.15),
-        BG=build_bg(bg_path), CLOVER=build_clover(clover_path),
+        W=W, H=H, W1=W - 1, H1=H - 1,
+        CLOVER=build_clover(clover_path),
         CS=CLOVER_SIZE, CO=-CLOVER_SIZE / 2.0,
-        FCX=FACE_CX, FCY=FACE_CY, FR=FACE_R, FRG=FACE_R + 16, FRR=FACE_R + 11,
-        FRR2=FACE_R + 24,
-        EMBERS=embers(),
-        SHOCK=shockwaves(), SPARKS=sparks(), ARCS=arcs(), SURGE=SURGE,
+        FCX=FACE_CX, FCY=FACE_CY, FR=FACE_R, FRG=FACE_R + 24, FRR=FACE_R + 12,
+        TX=TEXT_X, KICKER=escape(KICKER), TITLE=escape(TITLE), SUBTITLE=escape(SUBTITLE),
+        TEXT_IN=fade_in(0.15, 0.6, rise=6), PILLS=pills(),
+        ACCENT=ACCENT, ACCENT_2=ACCENT_2, ACCENT_SOFT=ACCENT_SOFT, BG=BG, BORDER=BORDER,
+        TEXT=TEXT, MUTED=MUTED, FONT=FONT, MONO=MONO,
+        ACCENT_GRAD=accent_gradient("accent", x1="0", y1="0", x2="1", y2="1"),
     )
     with io.open(out_path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(svg)
