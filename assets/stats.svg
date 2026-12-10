@@ -52,7 +52,7 @@
                         dur="0.65s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
       <circle cx="46" cy="87.5" r="3" fill="url(#accent)"/>
       <text x="60" y="92" class="lbl">Contributions (last year)</text>
-      <text x="410" y="92" class="num" text-anchor="end">3,980</text>
+      <text x="410" y="92" class="num" text-anchor="end">4,002</text>
     </g>
     <g>
       <animate attributeName="opacity" values="0;0;1" keyTimes="0;0.351;1" dur="0.77s" fill="freeze"/>
