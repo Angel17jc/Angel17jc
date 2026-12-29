@@ -5,7 +5,7 @@
 
 <img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/hero.svg?v=4" width="100%" alt="Angel Conforme: pixel-art portrait and name. Full Stack Developer · Software Engineering · ULEAM" />
 
-<img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/bugeater.svg?v=1" width="100%" alt="A pixel monster walks across the page eating bugs" />
+<img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/bugeater.svg?v=2" width="100%" alt="A pixel monster eats a row of bugs and a power-up, then turns around and eats the ghosts chasing it" />
 
 <img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/typing.svg?v=2" width="620" alt="Frontend · Backend · REST APIs · Clean Architecture" />
 
