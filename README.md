@@ -59,7 +59,7 @@ architecture and software that can grow over time.
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/stack.svg?v=2" width="100%" alt="Frontend: TypeScript, React, Next.js, Tailwind, Vite. Backend: Node.js, NestJS, Express, Python, Java, Spring. APIs: GraphQL, REST, WebSockets. Data: PostgreSQL, Supabase, Firebase, TypeORM, Prisma. DevOps: Docker, Git, GitHub Actions, Linux. Auth: JWT, Passport.js. Also used: Kotlin, Angular, MongoDB, MySQL, Azure." />
+<img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/stack.svg?v=3" width="100%" alt="ls ~/stack | wc -l: 32. TypeScript, JavaScript, Python, Java, Kotlin, React, Next.js, Angular, Tailwind, Vite, Node.js, NestJS, Express, FastAPI, Django, Spring, GraphQL, REST, WebSockets, JWT, PostgreSQL, MySQL, MongoDB, Redis, Supabase, Firebase, Prisma, Docker, Git, GitHub Actions, Linux, Azure." />
 
 </div>
 
