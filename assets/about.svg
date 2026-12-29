@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330"
      role="img" aria-labelledby="t d">
-  <title id="t">About: git log --graph</title>
-  <desc id="d">b7820f8 feat: start GestorPagos, a card and installment tracker (Dec 2026); bc210de feat: build QR Vital at Supabase Builder Day (Dec 2026); 70b99fc release: Simplex Paso a Paso v1.0.0, with a team of 3 (Nov 2026); 9c5b908 feat: start AsistControl, attendance from biometric devices (Sep 2026); 7e9ec6f feat: start SplitFair on Spring Boot and React (Aug 2026); d0b6448 feat: start Inventario, a multi-tenant store credit app (Jan 2026); 3adb70c init: first commit as a Software Engineering student (Sep 2024)</desc>
+  <title id="t">About: milestones</title>
+  <desc id="d">Started GestorPagos, a card and installment tracker (Dec 2026); Built QR Vital at Supabase Builder Day (Dec 2026); Released Simplex Paso a Paso v1.0.0 with a team of 3 (Nov 2026); Started AsistControl, attendance from biometric devices (Sep 2026); Started SplitFair on Spring Boot and React (Aug 2026); Started Inventario, a multi-tenant store credit app (Jan 2026); First commit as a Software Engineering student (Sep 2024)</desc>
   <defs>
     <clipPath id="frame"><rect width="900" height="330" rx="16"/></clipPath>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
@@ -20,9 +20,6 @@
     text   { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size: 13px; }
     .tag   { fill: #e6edf3; font-weight: 700; font-size: 13.5px; }
     .cmd   { fill: #8b949e; font-size: 13px; }
-    .sha   { fill: #a5c8ff; }
-    .deco  { fill: #7c6cf2; font-weight: 700; }
-    .kind  { fill: #8b949e; }
     .msg   { fill: #e6edf3; }
     .date  { fill: #8b949e; font-size: 12px; }
   </style>
@@ -33,7 +30,7 @@
 
     <rect x="30" y="24" width="10" height="10" rx="1.5" fill="#4f8ff7"/>
     <text x="50" y="34" class="tag">about</text>
-    <text x="104" y="34" class="cmd">git log --graph --oneline</text>
+    <text x="104" y="34" class="cmd">milestones</text>
     <line x1="30" y1="50" x2="870" y2="50" stroke="#21262d"/>
 
     <line x1="46" y1="77.5" x2="46" y2="293.5" stroke="url(#line)" stroke-width="2"
@@ -44,37 +41,37 @@
 
     <g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.437;1" dur="0.80s" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0" keyTimes="0;0.437;1" dur="0.80s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
       <circle cx="46" cy="77.5" r="6" fill="#161b22" stroke="#4f8ff7" stroke-width="2.2"/>
-      <text x="70" y="82"><tspan class="sha">b7820f8 </tspan><tspan class="deco">(HEAD -&gt; main) </tspan><tspan class="kind">feat: </tspan><tspan class="msg">start GestorPagos, a card and installment tracker</tspan></text>
+      <text x="70" y="82" class="msg">Started GestorPagos, a card and installment tracker</text>
       <text x="868" y="82" class="date" text-anchor="end">Dec 2026</text>
     </g>
     <g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.494;1" dur="0.89s" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0" keyTimes="0;0.494;1" dur="0.89s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
       <rect x="41.5" y="109.0" width="9" height="9" rx="1.5" fill="url(#node)"/>
-      <text x="70" y="118"><tspan class="sha">bc210de </tspan><tspan class="kind">feat: </tspan><tspan class="msg">build QR Vital at Supabase Builder Day</tspan></text>
+      <text x="70" y="118" class="msg">Built QR Vital at Supabase Builder Day</text>
       <text x="868" y="118" class="date" text-anchor="end">Dec 2026</text>
     </g>
     <g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.541;1" dur="0.98s" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0" keyTimes="0;0.541;1" dur="0.98s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
       <rect x="41.5" y="145.0" width="9" height="9" rx="1.5" fill="url(#node)"/>
-      <text x="70" y="154"><tspan class="sha">70b99fc </tspan><tspan class="kind">release: </tspan><tspan class="msg">Simplex Paso a Paso v1.0.0, with a team of 3</tspan></text>
+      <text x="70" y="154" class="msg">Released Simplex Paso a Paso v1.0.0 with a team of 3</text>
       <text x="868" y="154" class="date" text-anchor="end">Nov 2026</text>
     </g>
     <g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.579;1" dur="1.07s" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0" keyTimes="0;0.579;1" dur="1.07s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
       <rect x="41.5" y="181.0" width="9" height="9" rx="1.5" fill="url(#node)"/>
-      <text x="70" y="190"><tspan class="sha">9c5b908 </tspan><tspan class="kind">feat: </tspan><tspan class="msg">start AsistControl, attendance from biometric devices</tspan></text>
+      <text x="70" y="190" class="msg">Started AsistControl, attendance from biometric devices</text>
       <text x="868" y="190" class="date" text-anchor="end">Sep 2026</text>
     </g>
     <g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.612;1" dur="1.16s" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0" keyTimes="0;0.612;1" dur="1.16s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
       <rect x="41.5" y="217.0" width="9" height="9" rx="1.5" fill="url(#node)"/>
-      <text x="70" y="226"><tspan class="sha">7e9ec6f </tspan><tspan class="kind">feat: </tspan><tspan class="msg">start SplitFair on Spring Boot and React</tspan></text>
+      <text x="70" y="226" class="msg">Started SplitFair on Spring Boot and React</text>
       <text x="868" y="226" class="date" text-anchor="end">Aug 2026</text>
     </g>
     <g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.640;1" dur="1.25s" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0" keyTimes="0;0.640;1" dur="1.25s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
       <rect x="41.5" y="253.0" width="9" height="9" rx="1.5" fill="url(#node)"/>
-      <text x="70" y="262"><tspan class="sha">d0b6448 </tspan><tspan class="kind">feat: </tspan><tspan class="msg">start Inventario, a multi-tenant store credit app</tspan></text>
+      <text x="70" y="262" class="msg">Started Inventario, a multi-tenant store credit app</text>
       <text x="868" y="262" class="date" text-anchor="end">Jan 2026</text>
     </g>
     <g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.664;1" dur="1.34s" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0" keyTimes="0;0.664;1" dur="1.34s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
       <rect x="41.5" y="289.0" width="9" height="9" rx="1.5" fill="url(#node)"/>
-      <text x="70" y="298"><tspan class="sha">3adb70c </tspan><tspan class="kind">init: </tspan><tspan class="msg">first commit as a Software Engineering student</tspan></text>
+      <text x="70" y="298" class="msg">First commit as a Software Engineering student</text>
       <text x="868" y="298" class="date" text-anchor="end">Sep 2024</text>
     </g>
 

@@ -21,7 +21,7 @@ over PostgreSQL behind them. I like thinking before coding: clear responsibiliti
 architecture and software that can grow over time.
 </p>
 
-<img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/about.svg?v=4" width="100%" alt="git log --graph of my milestones: Dec 2026 started GestorPagos; Dec 2026 built QR Vital at Supabase Builder Day; Nov 2026 released Simplex Paso a Paso v1.0.0 with a team of 3; Sep 2026 started AsistControl; Aug 2026 started SplitFair; Jan 2026 started Inventario; Sep 2024 first commit as a Software Engineering student." />
+<img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/about.svg?v=5" width="100%" alt="Timeline of my milestones: Dec 2026 started GestorPagos; Dec 2026 built QR Vital at Supabase Builder Day; Nov 2026 released Simplex Paso a Paso v1.0.0 with a team of 3; Sep 2026 started AsistControl; Aug 2026 started SplitFair; Jan 2026 started Inventario; Sep 2024 first commit as a Software Engineering student." />
 
 <img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/divider.svg?v=2" width="100%" alt="" />
 
