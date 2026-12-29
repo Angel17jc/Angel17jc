@@ -22,40 +22,14 @@
 <img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/title-about-me.svg?v=2" height="48" alt="About me" />
 
 <p>
-Hi! I'm a <b>Software Developer</b> and a <b>Software Engineering</b> student at
-<b>Universidad Laica Eloy Alfaro de Manabí (ULEAM)</b> 🇪🇨.
+Hi! I'm a <b>Full Stack Developer</b> at <b>KairoSIG</b> and a <b>Software Engineering</b>
+student in my 8th semester at <b>Universidad Laica Eloy Alfaro de Manabí (ULEAM)</b> 🇪🇨.
+I build web apps with React and TypeScript on the front, and NestJS, Spring Boot or FastAPI
+over PostgreSQL behind them. I like thinking before coding: clear responsibilities, a clean
+architecture and software that can grow over time.
 </p>
 
-<p>
-I'm interested in building useful, well-thought-out and easy-to-maintain solutions.
-Development isn't just about writing code: it's also about understanding the problem,
-designing the architecture and delivering something that can grow over time.
-</p>
-
-<p>
-I especially enjoy thinking before coding: defining responsibilities,
-organizing components and making decisions that keep a project clear and scalable.
-</p>
-
-<p>
-I also like putting ideas into practice, turning concepts into working software
-and finding a balance between planning and delivering results.
-</p>
-
-<b>🚀 Currently focused on:</b>
-
-<ul>
-  <li><b>Frontend Development</b> — React, TypeScript, Vite and Tailwind CSS</li>
-  <li><b>Backend Development</b> — Node.js, NestJS and Express</li>
-  <li>REST APIs and application architecture</li>
-  <li><b>Databases</b> — PostgreSQL and SQL</li>
-  <li>Clean Architecture and development best practices</li>
-</ul>
-
-<p>
-I'm working to combine good user experience design with a solid foundation in backend,
-architecture and maintainability.
-</p>
+<img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/about.svg?v=3" width="100%" alt="git log --graph of my milestones: Dec 2026 started GestorPagos; Dec 2026 built QR Vital at Supabase Builder Day; Nov 2026 released Simplex Paso a Paso v1.0.0 with a team of 3; Sep 2026 started AsistControl; Aug 2026 started SplitFair; Jun 2026 started KairoSIG's platform, now in production; Jan 2026 started Inventario; Sep 2024 first commit as a Software Engineering student." />
 
 <img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/divider.svg?v=2" width="100%" alt="" />
 
