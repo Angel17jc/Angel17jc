@@ -28,7 +28,6 @@ LOG = [
     ("70b99fc", "release", "Simplex Paso a Paso v1.0.0, with a team of 3", "Nov 2026"),
     ("9c5b908", "feat", "start AsistControl, attendance from biometric devices", "Sep 2026"),
     ("7e9ec6f", "feat", "start SplitFair on Spring Boot and React", "Aug 2026"),
-    ("fb8183c", "feat", "start KairoSIG's platform, now in production", "Jun 2026"),
     ("d0b6448", "feat", "start Inventario, a multi-tenant store credit app", "Jan 2026"),
     ("3adb70c", "init", "first commit as a Software Engineering student", "Sep 2024"),
 ]

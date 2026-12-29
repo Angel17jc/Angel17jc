@@ -41,7 +41,6 @@ RAMP = ["#1b2848", "#223b79", "#274aa6", "#3a6fdc", "#5893f7", "#80b2ff", "#b0cf
 TEXT_X = 368
 KICKER = "SOFTWARE ENGINEERING \u00b7 ULEAM"
 ROLE = "Full Stack Developer"
-ROLE_AT = "@ KairoSIG"
 PILLS = ["TypeScript", "React", "NestJS", "PostgreSQL", "Docker"]
 PILL_CHAR_W = 6.6    # average width of a 12.5px sans-serif character
 PILL_PAD, PILL_GAP = 12, 8
@@ -186,7 +185,7 @@ def pills_markup(y):
 TPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"
      role="img" aria-labelledby="t d">
   <title id="t">Angel Conforme</title>
-  <desc id="d">Pixel-art portrait of Angel Conforme. {ROLE} {ROLE_AT}. {KICKER_DESC}.</desc>
+  <desc id="d">Pixel-art portrait of Angel Conforme. {ROLE}. {KICKER_DESC}.</desc>
   <defs>
     <clipPath id="frame"><rect width="{W}" height="{H}" rx="16"/></clipPath>
     <clipPath id="scan">
@@ -213,7 +212,6 @@ TPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W
     text   {{ font-family: {FONT}; }}
     .kick  {{ font-family: {MONO}; fill: {ACCENT}; font-size: 12px; letter-spacing: 2.4px; }}
     .role  {{ fill: {TEXT}; font-size: 22px; font-weight: 600; }}
-    .at    {{ fill: {MUTED}; font-size: 22px; font-weight: 400; }}
     .pill  {{ fill: {ACCENT_SOFT}; font-size: 12.5px; font-weight: 600; }}
   </style>
 
@@ -228,7 +226,7 @@ TPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W
     <text x="{TEXT_X}" y="56" class="kick">{KICKER}</text>
     {ANGEL}
     {CONFORME}
-    <g>{FADE_ROLE}<text x="{TEXT_X}" y="{ROLE_Y}"><tspan class="role">{ROLE}</tspan><tspan class="at"> {ROLE_AT}</tspan></text></g>
+    <g>{FADE_ROLE}<text x="{TEXT_X}" y="{ROLE_Y}" class="role">{ROLE}</text></g>
     <g>{FADE_PILLS}{PILLS}</g>
 
     <g>{FADE_CLOVER}{CLOVER}</g>
@@ -251,7 +249,7 @@ def main():
         KICKER=escape(KICKER), KICKER_DESC=escape(KICKER.title()),
         ANGEL=word_markup("ANGEL", TEXT_X, angel_y, angel_pitch, 0.5, seed=17),
         CONFORME=word_markup("CONFORME", TEXT_X, conf_y, conf_pitch, 1.0, seed=29),
-        ROLE=escape(ROLE), ROLE_AT=escape(ROLE_AT), ROLE_Y=role_y,
+        ROLE=escape(ROLE), ROLE_Y=role_y,
         FADE_ROLE=fade(1.5), FADE_PILLS=fade(1.7),
         PILLS=pills_markup(role_y + 18),
         FADE_CLOVER=fade(1.9), CLOVER=clover_markup(clover, W - 40 - 150, (H - 150) / 2.0, 150, grid=30),

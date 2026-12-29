@@ -3,7 +3,7 @@
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/hero.svg?v=3" width="100%" alt="Angel Conforme: pixel-art portrait and name. Full Stack Developer @ KairoSIG · Software Engineering · ULEAM" />
+<img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/hero.svg?v=4" width="100%" alt="Angel Conforme: pixel-art portrait and name. Full Stack Developer · Software Engineering · ULEAM" />
 
 <img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/typing.svg?v=2" width="620" alt="Frontend · Backend · REST APIs · Clean Architecture" />
 
@@ -14,14 +14,14 @@
 <img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/title-about-me.svg?v=2" height="48" alt="About me" />
 
 <p>
-Hi! I'm a <b>Full Stack Developer</b> at <b>KairoSIG</b> and a <b>Software Engineering</b>
+Hi! I'm a <b>Full Stack Developer</b> and a <b>Software Engineering</b>
 student in my 8th semester at <b>Universidad Laica Eloy Alfaro de Manabí (ULEAM)</b> 🇪🇨.
 I build web apps with React and TypeScript on the front, and NestJS, Spring Boot or FastAPI
 over PostgreSQL behind them. I like thinking before coding: clear responsibilities, a clean
 architecture and software that can grow over time.
 </p>
 
-<img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/about.svg?v=3" width="100%" alt="git log --graph of my milestones: Dec 2026 started GestorPagos; Dec 2026 built QR Vital at Supabase Builder Day; Nov 2026 released Simplex Paso a Paso v1.0.0 with a team of 3; Sep 2026 started AsistControl; Aug 2026 started SplitFair; Jun 2026 started KairoSIG's platform, now in production; Jan 2026 started Inventario; Sep 2024 first commit as a Software Engineering student." />
+<img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/about.svg?v=4" width="100%" alt="git log --graph of my milestones: Dec 2026 started GestorPagos; Dec 2026 built QR Vital at Supabase Builder Day; Nov 2026 released Simplex Paso a Paso v1.0.0 with a team of 3; Sep 2026 started AsistControl; Aug 2026 started SplitFair; Jan 2026 started Inventario; Sep 2024 first commit as a Software Engineering student." />
 
 <img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/divider.svg?v=2" width="100%" alt="" />
 

@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 366" width="900" height="366"
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330"
      role="img" aria-labelledby="t d">
   <title id="t">About: git log --graph</title>
-  <desc id="d">b7820f8 feat: start GestorPagos, a card and installment tracker (Dec 2026); bc210de feat: build QR Vital at Supabase Builder Day (Dec 2026); 70b99fc release: Simplex Paso a Paso v1.0.0, with a team of 3 (Nov 2026); 9c5b908 feat: start AsistControl, attendance from biometric devices (Sep 2026); 7e9ec6f feat: start SplitFair on Spring Boot and React (Aug 2026); fb8183c feat: start KairoSIG's platform, now in production (Jun 2026); d0b6448 feat: start Inventario, a multi-tenant store credit app (Jan 2026); 3adb70c init: first commit as a Software Engineering student (Sep 2024)</desc>
+  <desc id="d">b7820f8 feat: start GestorPagos, a card and installment tracker (Dec 2026); bc210de feat: build QR Vital at Supabase Builder Day (Dec 2026); 70b99fc release: Simplex Paso a Paso v1.0.0, with a team of 3 (Nov 2026); 9c5b908 feat: start AsistControl, attendance from biometric devices (Sep 2026); 7e9ec6f feat: start SplitFair on Spring Boot and React (Aug 2026); d0b6448 feat: start Inventario, a multi-tenant store credit app (Jan 2026); 3adb70c init: first commit as a Software Engineering student (Sep 2024)</desc>
   <defs>
-    <clipPath id="frame"><rect width="900" height="366" rx="16"/></clipPath>
+    <clipPath id="frame"><rect width="900" height="330" rx="16"/></clipPath>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#161b22"/>
       <stop offset="1" stop-color="#0d1117"/>
@@ -12,7 +12,7 @@
       <stop offset="0" stop-color="#4f8ff7" stop-opacity=".10"/>
       <stop offset="1" stop-color="#4f8ff7" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="line" gradientUnits="userSpaceOnUse" x1="0" y1="77.5" x2="0" y2="329.5"><stop offset="0" stop-color="#4f8ff7"/><stop offset="1" stop-color="#7c6cf2"/></linearGradient>
+    <linearGradient id="line" gradientUnits="userSpaceOnUse" x1="0" y1="77.5" x2="0" y2="293.5"><stop offset="0" stop-color="#4f8ff7"/><stop offset="1" stop-color="#7c6cf2"/></linearGradient>
     <linearGradient id="node" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8ff7"/><stop offset="1" stop-color="#7c6cf2"/></linearGradient>
   </defs>
 
@@ -28,7 +28,7 @@
   </style>
 
   <g clip-path="url(#frame)">
-    <rect width="900" height="366" fill="url(#bg)"/>
+    <rect width="900" height="330" fill="url(#bg)"/>
     <ellipse cx="900" cy="0" rx="420" ry="240" fill="url(#corner)"/>
 
     <rect x="30" y="24" width="10" height="10" rx="1.5" fill="#4f8ff7"/>
@@ -36,9 +36,9 @@
     <text x="104" y="34" class="cmd">git log --graph --oneline</text>
     <line x1="30" y1="50" x2="870" y2="50" stroke="#21262d"/>
 
-    <line x1="46" y1="77.5" x2="46" y2="329.5" stroke="url(#line)" stroke-width="2"
-          stroke-dasharray="252" stroke-dashoffset="0">
-      <animate attributeName="stroke-dashoffset" values="252;252;0" keyTimes="0;.25;1"
+    <line x1="46" y1="77.5" x2="46" y2="293.5" stroke="url(#line)" stroke-width="2"
+          stroke-dasharray="216" stroke-dashoffset="0">
+      <animate attributeName="stroke-dashoffset" values="216;216;0" keyTimes="0;.25;1"
                dur="1.2s" fill="freeze"/>
     </line>
 
@@ -69,20 +69,15 @@
     </g>
     <g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.640;1" dur="1.25s" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0" keyTimes="0;0.640;1" dur="1.25s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
       <rect x="41.5" y="253.0" width="9" height="9" rx="1.5" fill="url(#node)"/>
-      <text x="70" y="262"><tspan class="sha">fb8183c </tspan><tspan class="kind">feat: </tspan><tspan class="msg">start KairoSIG's platform, now in production</tspan></text>
-      <text x="868" y="262" class="date" text-anchor="end">Jun 2026</text>
+      <text x="70" y="262"><tspan class="sha">d0b6448 </tspan><tspan class="kind">feat: </tspan><tspan class="msg">start Inventario, a multi-tenant store credit app</tspan></text>
+      <text x="868" y="262" class="date" text-anchor="end">Jan 2026</text>
     </g>
     <g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.664;1" dur="1.34s" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0" keyTimes="0;0.664;1" dur="1.34s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
       <rect x="41.5" y="289.0" width="9" height="9" rx="1.5" fill="url(#node)"/>
-      <text x="70" y="298"><tspan class="sha">d0b6448 </tspan><tspan class="kind">feat: </tspan><tspan class="msg">start Inventario, a multi-tenant store credit app</tspan></text>
-      <text x="868" y="298" class="date" text-anchor="end">Jan 2026</text>
-    </g>
-    <g><animate attributeName="opacity" values="0;0;1" keyTimes="0;0.685;1" dur="1.43s" fill="freeze"/><animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0" keyTimes="0;0.685;1" dur="1.43s" fill="freeze" calcMode="spline" keySplines="0 0 1 1;.2 .7 .3 1"/>
-      <rect x="41.5" y="325.0" width="9" height="9" rx="1.5" fill="url(#node)"/>
-      <text x="70" y="334"><tspan class="sha">3adb70c </tspan><tspan class="kind">init: </tspan><tspan class="msg">first commit as a Software Engineering student</tspan></text>
-      <text x="868" y="334" class="date" text-anchor="end">Sep 2024</text>
+      <text x="70" y="298"><tspan class="sha">3adb70c </tspan><tspan class="kind">init: </tspan><tspan class="msg">first commit as a Software Engineering student</tspan></text>
+      <text x="868" y="298" class="date" text-anchor="end">Sep 2024</text>
     </g>
 
-    <rect x=".5" y=".5" width="899" height="365" rx="15.5" fill="none" stroke="#30363d"/>
+    <rect x=".5" y=".5" width="899" height="329" rx="15.5" fill="none" stroke="#30363d"/>
   </g>
 </svg>
