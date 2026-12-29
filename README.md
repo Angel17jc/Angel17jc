@@ -3,15 +3,7 @@
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/name.svg?v=2" width="480" alt="Angel Conforme" />
-
-</div>
-
-<br/>
-
-<div align="center">
-
-<img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/banner.svg?v=2" width="100%" alt="Angel Conforme - Software Engineering Student" />
+<img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/hero.svg?v=3" width="100%" alt="Angel Conforme: pixel-art portrait and name. Full Stack Developer @ KairoSIG · Software Engineering · ULEAM" />
 
 <img src="https://raw.githubusercontent.com/Angel17jc/Angel17jc/main/assets/typing.svg?v=2" width="620" alt="Frontend · Backend · REST APIs · Clean Architecture" />
 
