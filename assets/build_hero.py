@@ -9,9 +9,10 @@ pixel version is published. The person is cut out of the background with
 GrabCut, seeded by SILHOUETTE, a rough outline of this photo: redraw it if the
 photo changes. The black clover, Angel's emblem, is drawn in pixels too.
 
-Motion is one entrance only (SMIL, which GitHub renders): the portrait is
-revealed by a scan from top to bottom and the letters fade in, then everything
-stays still. Without SMIL everything is simply visible. Needs Pillow, numpy and
+Motion plays once (SMIL, which GitHub renders): the portrait is revealed by a
+scan from top to bottom, the letters fade in, and the clover, arcade style,
+opens a mouth on its left side and eats a row of dots; then everything stays
+still, the clover closed. Without SMIL the header simply shows, without dots. Needs Pillow, numpy and
 opencv-python. Colors come from theme.py.
 """
 import random
@@ -44,6 +45,17 @@ ROLE = "Full Stack Developer"
 PILLS = ["TypeScript", "React", "NestJS", "PostgreSQL", "Docker"]
 PILL_CHAR_W = 6.6    # average width of a 12.5px sans-serif character
 PILL_PAD, PILL_GAP = 12, 8
+
+# Clover, on the right, centred on the text column
+CLOVER_SIZE, CLOVER_GRID = 150, 30
+CLOVER_X, CLOVER_Y = W - 40 - CLOVER_SIZE, (H - CLOVER_SIZE) / 2.0 + 15
+# Its mouth: the inner corner, in clover cells, and the tangent of the half-angle
+# of each frame (closed, half open, open); kept shallow so it still reads as a clover
+MOUTH_APEX = (11.0, 14.0)
+MOUTH_SLOPES = (0.0, 0.24, 0.5)
+DOTS, DOT_GAP, DOT_SIZE = 4, 18, 6
+EAT_AT = 2.6          # the first chomp, once the clover has faded in
+CHOMP = 0.4           # seconds per dot
 
 # 5 x 7 pixel font, only the letters the name needs
 FONT5 = {
@@ -140,7 +152,8 @@ def word_markup(word, x0, y0, pitch, delay0, seed):
 
 
 # ---------------------------------------------------------------- clover
-def clover_markup(path, x0, y0, size, grid=18):
+def clover_grid(path, grid):
+    """The clover of path as a grid x grid array of booleans (True: a clover cell)."""
     img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
     dark = (img < 90).astype(np.uint8)
     ys, xs = np.nonzero(dark)
@@ -153,20 +166,81 @@ def clover_markup(path, x0, y0, size, grid=18):
     crop = (lab == big).astype(np.uint8)[max(0, cy - side // 2):cy + side // 2,
                                           max(0, cx - side // 2):cx + side // 2]
     cover = cv2.resize(crop.astype(float), (grid, grid), interpolation=cv2.INTER_AREA)
-    on = cover >= 0.45
-    pitch = size / float(grid)
+    return cover >= 0.45
+
+
+def with_mouth(on, slope):
+    """A copy of the clover grid with a wedge cut into its left side: an open mouth.
+
+    slope is the tangent of the wedge's half-angle; 0 leaves the clover closed."""
+    ax, ay = MOUTH_APEX
+    out = on.copy()
+    for r in range(on.shape[0]):
+        for c in range(on.shape[1]):
+            dx = ax - (c + 0.5)
+            if dx > 0 and abs((r + 0.5) - ay) <= dx * slope:
+                out[r, c] = False
+    return out
+
+
+def cells_markup(on, x0, y0, pitch):
+    """Black cells inside, accent cells on the outline (recomputed, so a mouth gets an edge)."""
+    rows, cols = on.shape
     s = pitch - 0.8
     body, edge = [], []
-    for r in range(grid):
-        for c in range(grid):
+    for r in range(rows):
+        for c in range(cols):
             if not on[r, c]:
                 continue
-            border = any(not (0 <= r + dr < grid and 0 <= c + dc < grid and on[r + dr, c + dc])
+            border = any(not (0 <= r + dr < rows and 0 <= c + dc < cols and on[r + dr, c + dc])
                          for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)))
             (edge if border else body).append(
                 "M%.1f %.1fh%.1fv%.1fh-%.1fz" % (x0 + c * pitch, y0 + r * pitch, s, s, s))
     return ('<path fill="#05070b" d="%s"/><path fill="url(#accent)" d="%s"/>'
             % ("".join(body), "".join(edge)))
+
+
+def clover_markup(path, x0, y0, size, grid):
+    """The clover as three frames (closed, half open, open), swapped while it eats the dots.
+
+    Each dot takes one chomp: half open, open, half open, closed. Before and after the
+    chomps, and without SMIL, only the closed frame shows."""
+    on = clover_grid(path, grid)
+    pitch = size / float(grid)
+    states = [1, 2, 1, 0] * DOTS
+    key_times = ";".join("%.4f" % (i / float(len(states))) for i in range(len(states)))
+    frames = []
+    for f, slope in enumerate(MOUTH_SLOPES):
+        swap = ('<animate attributeName="opacity" calcMode="discrete" values="%s" keyTimes="%s"'
+                ' begin="%.2fs" dur="%.2fs" fill="freeze"/>'
+                % (";".join("1" if s == f else "0" for s in states), key_times, EAT_AT,
+                   DOTS * CHOMP))
+        frames.append('<g opacity="%d">%s%s</g>'
+                      % (1 if f == 0 else 0, swap, cells_markup(with_mouth(on, slope), x0, y0, pitch)))
+    return "\n    ".join(frames)
+
+
+def dots_markup(x0, y0, size, grid):
+    """The dots the clover eats: they slide right into its mouth, one per chomp.
+
+    A dot is hidden by default and vanishes the moment the mouth shuts on it."""
+    pitch = size / float(grid)
+    tip = x0 + 1.6 * pitch                 # just inside the clover: the shut mouth covers it
+    cy = y0 + MOUTH_APEX[1] * pitch
+    appear = EAT_AT - 0.3
+    out = []
+    for k in range(DOTS):
+        eaten = EAT_AT + (k + 0.75) * CHOMP  # each chomp shuts three quarters through
+        dur = eaten - appear
+        x = tip - DOT_GAP * (k + 0.75)
+        out.append('<rect x="%.1f" y="%.1f" width="%d" height="%d" rx="1" fill="%s" opacity="0">'
+                   '<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;%.3f;%.3f;1"'
+                   ' begin="%.2fs" dur="%.2fs" fill="freeze"/></rect>'
+                   % (x - DOT_SIZE / 2.0, cy - DOT_SIZE / 2.0, DOT_SIZE, DOT_SIZE, ACCENT_SOFT,
+                      0.2 / dur, (dur - 0.02) / dur, appear, dur))
+    slide = ('<animateTransform attributeName="transform" type="translate" from="0 0" to="%d 0"'
+             ' begin="%.2fs" dur="%.2fs" fill="freeze"/>' % (DOT_GAP * DOTS, EAT_AT, DOTS * CHOMP))
+    return "<g>%s%s</g>" % (slide, "".join(out))
 
 
 # ---------------------------------------------------------------- page
@@ -229,6 +303,7 @@ TPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W
     <g>{FADE_ROLE}<text x="{TEXT_X}" y="{ROLE_Y}" class="role">{ROLE}</text></g>
     <g>{FADE_PILLS}{PILLS}</g>
 
+    {DOTS}
     <g>{FADE_CLOVER}{CLOVER}</g>
 
     <rect x=".5" y=".5" width="{W1}" height="{H1}" rx="15.5" fill="none" stroke="{BORDER}"/>
@@ -252,7 +327,9 @@ def main():
         ROLE=escape(ROLE), ROLE_Y=role_y,
         FADE_ROLE=fade(1.5), FADE_PILLS=fade(1.7),
         PILLS=pills_markup(role_y + 18),
-        FADE_CLOVER=fade(1.9), CLOVER=clover_markup(clover, W - 40 - 150, (H - 150) / 2.0, 150, grid=30),
+        FADE_CLOVER=fade(1.9),
+        CLOVER=clover_markup(clover, CLOVER_X, CLOVER_Y, CLOVER_SIZE, CLOVER_GRID),
+        DOTS=dots_markup(CLOVER_X, CLOVER_Y, CLOVER_SIZE, CLOVER_GRID),
         ACCENT=ACCENT, ACCENT_2=ACCENT_2, ACCENT_SOFT=ACCENT_SOFT, BG=BG, BORDER=BORDER,
         MUTED=MUTED, SURFACE=SURFACE, TEXT=TEXT, FONT=FONT, MONO=MONO)
     with open(out_path, "w", encoding="utf-8", newline="\n") as f:
