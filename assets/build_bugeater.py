@@ -1,154 +1,155 @@
 # -*- coding: utf-8 -*-
-"""Builds assets/bugeater.svg: a pixel monster that eats bugs, then turns on the ghosts.
+"""Builds assets/bugeater.svg: an antivirus shield that eats malware.
 
 Usage:  python build_bugeater.py <output.svg>
 
-Original sprites in the profile's colors. A boxy blue/indigo monster walks in
-from the left eating a row of pixel ladybugs while three sheet ghosts chase
-it. At the end of the row it eats a power-up: the ghosts get scared and flee,
-the monster turns around, runs them down and eats them one by one, then runs
-off to the left. The lap starts again with fresh bugs. It is the one looping
-piece of the profile, by choice.
+Original sprites. A blue/indigo pixel shield with a face floats in from the
+left, chomping a row of virus particles, while three pieces of malware (a
+spiky virus, a worm and a file with a skull) chase it. At the end of the row
+it eats a security patch: the malware turns grey, neutralised, and flees
+shaking; the shield turns around, runs it down and eats it piece by piece,
+then leaves on the left. The lap starts again. It is the one looping piece of
+the profile, by choice.
 
-One clock drives everything: every bite (bug, power-up, ghost) lands on a
-multiple of BITE seconds, and the lap is a whole number of bites, so a single
-looping jaw animation stays in step with every meal on every lap. Without
-SMIL it shows the monster standing before the first bug. Standard library
+One clock drives everything: every bite (particle, patch, malware) lands on
+a multiple of BITE seconds, and the lap is a whole number of bites, so a
+single looping jaw animation stays in step with every meal on every lap.
+Without SMIL it shows the shield before the first particle. Standard library
 only; colors come from theme.py.
 """
 import sys
 
-from theme import ACCENT, ACCENT_2, ACCENT_SOFT, BG, MUTED, TEXT
+from theme import ACCENT, ACCENT_2, ACCENT_SOFT, BG, MUTED, SUBTLE, TEXT
 
 W, H = 1000, 64
 
 # ---------------------------------------------------------------- sprites
-# Monster, facing right: 14 x 12 cells. B body, E eye, P pupil, M mouth, T tooth.
-HEAD = [
-    "....BBBBBB....",
-    "..BBBBBBBBBB..",
-    ".BBBBEEBBBEEB.",
-    ".BBBBEPBBBEPB.",
-    "BBBBBBBBBBBBBB",
+# Shield, facing right: 14 x 14 cells. R rim, B body, E eye, P pupil, M mouth, T tooth.
+SHIELD_TOP = [
+    ".RRRRRRRRRRRR.",
+    "RBBBBBBBBBBBBR",
+    "RBBBBBBBBBBBBR",
+    "RBBBBEEBBBEEBR",
+    "RBBBBEPBBBEPBR",
+    "RBBBBBBBBBBBBR",
 ]
-JAW_OPEN = [
-    "BBBBBBBTMTMTMM",
-    "BBBBBBMMMMMMM.",
-    "BBBBBBMMMMMMM.",
-    "BBBBBBBMTMTMTM",
-    ".BBBBBBBBBBBB.",
+SHIELD_SHUT = [
+    "RBBBBBBBBBBBBR",
+    "RBBBBBBMMMMMBR",
+    "RBBBBBBBBBTBBR",
 ]
-JAW_SHUT = [
-    "BBBBBBBBBBBBBB",
-    "BBBBBBBMMMMMMB",
-    "BBBBBBBBBBBTBB",
-    "BBBBBBBBBBBBBB",
-    ".BBBBBBBBBBBB.",
+SHIELD_OPEN = [
+    "RBBBBBBTMTMTMM",
+    "RBBBBBMMMMMMM.",
+    "RBBBBBBMTMTMTM",
 ]
-LEGS = [            # two steps of the walk
-    ["..BB.....BB...", "..BB.........."],
-    ["..BB.....BB...", ".........BB..."],
+SHIELD_TIP = [
+    ".RBBBBBBBBBBR.",
+    "..RBBBBBBBBR..",
+    "...RBBBBBBR...",
+    "....RBBBBR....",
+    ".....RRRR.....",
 ]
 CELL = 4
 SPRITE_W = 14 * CELL
-SPRITE_Y = 6
+SPRITE_Y = 4
 MOUTH_R = 11 * CELL            # where a meal is when the jaw shuts, facing right
 MOUTH_L = SPRITE_W - MOUTH_R   # the same, facing left
-MOUTH_Y = SPRITE_Y + 7 * CELL
-MONSTER_COLORS = {"B": "url(#body)", "E": "#e6f0ff", "P": BG, "M": "#05070b", "T": TEXT}
+MOUTH_Y = SPRITE_Y + 7.5 * CELL
+SHIELD_COLORS = {"R": ACCENT_SOFT, "B": "url(#body)", "E": "#e6f0ff", "P": BG, "M": "#05070b",
+                 "T": TEXT}
 
-# Ladybug seen from above, facing right, 9 x 9 cells, in two steps of its legs.
-# b shell, s spot, l the line between the wings, h head, a legs.
-BUG_SHELL = [
-    "..bbbb...",
-    ".bsbbsbh.",
-    "bbbbbbbhh",
-    "lllllllhh",
-    "bbbbbbbhh",
-    ".bsbbsbh.",
-    "..bbbb...",
+# Malware, chasing to the right. Each has its colors and a grey "neutralised" set.
+VIRUS = [
+    ".kk..kkk..kk.",
+    ".kk...s...kk.",
+    "...sgggggs...",
+    "...ggggggg...",
+    "..ggggggggg..",
+    "k.ggrrgrrgg.k",
+    "ksggrdgdrggsk",
+    "k.ggggggggg.k",
+    "..ggdgdgdgg..",
+    "...ggdgdgg...",
+    "...sgggggs...",
+    ".kk...s...kk.",
+    ".kk..kkk..kk.",
 ]
-BUG = [["..a...a.."] + BUG_SHELL + ["..a...a.."],
-       ["...a.a..."] + BUG_SHELL + ["...a.a..."]]
-BUG_CELL = 2.5
-# dark reds, not black, so the shell keeps its shape on the dark page
-BUG_COLORS = {"b": "#ff7b72", "s": "#a1262a", "l": "#7d1a1d", "h": MUTED, "a": MUTED}
+WORM = [
+    "........HHH.",
+    ".......HHHHH",
+    ".......HYHYH",
+    "..ww...HHHHH",
+    ".wwww.wHKKKH",
+    "wwwwwwwwHHH.",
+    "ww.wwwwww...",
+    "w...ww......",
+]
+SKULL_FILE = [
+    "FFFFFFFF...",
+    "FWWWWWWFF..",
+    "FWWWWWWFWF.",
+    "FWWWWWWFFFF",
+    "FWWKKKKKWWF",
+    "FWKKKKKKKWF",
+    "FWKddKddKWF",
+    "FWKddKddKWF",
+    "FWKKKdKKKWF",
+    "FWWKKKKKWWF",
+    "FWWKWKWKWWF",
+    "FWWWWWWWWWF",
+    "FFFFFFFFFFF",
+]
+MALWARE = [
+    (VIRUS, {"g": "#3fb950", "s": "#238636", "k": "#1f6f2d", "r": "#ff7b72", "d": BG},
+            {"g": MUTED, "s": SUBTLE, "k": SUBTLE, "r": "#c9d1d9", "d": BG}),
+    (WORM, {"H": "#ff7b72", "w": "#da3633", "Y": "#ffd33d", "K": BG},
+           {"H": MUTED, "w": SUBTLE, "Y": "#c9d1d9", "K": BG}),
+    (SKULL_FILE, {"F": MUTED, "W": TEXT, "K": "#da3633", "d": BG},
+                 {"F": SUBTLE, "W": "#c9d1d9", "K": MUTED, "d": BG}),
+]
+MALWARE_CELL = 3.5
 
-# Sheet ghost, 12 x 12 cells. W sheet, E eye, O mouth, D sweat drop.
-GHOST = [            # chasing, moving right: the tail flicks out to the lower left
-    "....WWWW....",
-    "..WWWWWWWW..",
-    ".WWWWWWWWWW.",
-    ".WWEEWWEEWW.",
-    "WWWEEWWEEWWW",
-    "WWWWWWWWWWWW",
-    ".WWWWOOWWWWW",
-    ".WWWWOOWWWW.",
-    "..WWWWWWWWW.",
-    "...WWWWWWW..",
-    ".WWWWWWW....",
-    "WWWW........",
-]
-SCARED = [           # fleeing left: small eyes, a scream and a sweat drop
-    "....WWWW..D.",
-    "..WWWWWWWWDD",
-    ".WWWWWWWWWW.",
-    ".WEWWEWWWWW.",
-    "WWEWWEWWWWWW",
-    "WWWWWWWWWWWW",
-    "WWOOOWWWWWW.",
-    ".WOOOWWWWWW.",
-    ".WWWWWWWWW..",
-    "..WWWWWWW...",
-    "....WWWWWWW.",
-    "........WWWW",
-]
-GHOST_CELL = 3.5
-GHOST_W = 12 * GHOST_CELL
-GHOST_COLORS = {"W": "#e6edf3", "E": BG, "O": BG, "D": ACCENT_SOFT}
+# The row it eats on the way: small virus particles.
+PARTICLE = ["s.s.s", ".ggg.", "sgggs", ".ggg.", "s.s.s"]
+PARTICLE_CELL = 2.6
+PARTICLE_COLORS = {"g": "#3fb950", "s": "#238636"}
 
-# Power-up: a pixel diamond, like the one on the profile's dividers. X edge, S inner, C core.
-POWER = ["...X...", "..XSX..", ".XSCSX.", "XSCCCSX", ".XSCSX.", "..XSX..", "...X..."]
-POWER_CELL = 3
-POWER_COLORS = {"X": ACCENT, "S": ACCENT_SOFT, "C": "#ffffff"}
+# The power-up: a security patch, drawn as a pixel check mark.
+PATCH = [".......", "......X", ".....XX", "X...XX.", "XX.XX..", ".XXX...", "..X...."]
+PATCH_CELL = 3.4
+PATCH_COLORS = {"X": ACCENT}
 
 # ---------------------------------------------------------------- timing
-SPEED = 120                   # px/s, walking right
-GHOST_SPEED = 135             # px/s, the ghosts gain on it while chasing
-CHASE, FLEE = 180, 60         # px/s once powered up: the monster, the scared ghosts
-GAP = 60                      # px between bugs: one bite every BITE s
+SPEED = 120                   # px/s, floating right
+CHASER_SPEED = 135            # px/s, the malware gains on it while chasing
+CHASE, FLEE = 180, 60         # px/s once patched: the shield, the neutralised malware
+GAP = 60                      # px between particles: one bite every BITE s
 BITE = GAP / float(SPEED)     # 0.5 s
 SHUT = 0.15                   # how long the jaw stays shut after each bite
-FIRST_BUG, BUGS = 100, 12     # bugs at 100 ... 760
-GHOSTS = 3
-FIRST_BITE = 3 * BITE         # it walks in from off screen first
-START_X = FIRST_BUG - MOUTH_R - SPEED * FIRST_BITE
-POWER_X = FIRST_BUG + BUGS * GAP                     # the power-up ends the row of bugs
-T_POWER = FIRST_BITE + BUGS * BITE
-X_POWER = START_X + SPEED * T_POWER                  # the monster's left edge then
-# ghost k is caught (k + 1) bites after the power-up: the gap closes at CHASE - FLEE
-GHOST_AT_POWER = [X_POWER + MOUTH_L - (CHASE - FLEE) * BITE * (k + 1) for k in range(GHOSTS)]
-T_EXIT = T_POWER + (X_POWER + SPRITE_W) / float(CHASE)   # off screen on the left
+FIRST_PARTICLE, PARTICLES = 100, 12                  # at 100 ... 760
+FIRST_BITE = 3 * BITE         # it floats in from off screen first
+START_X = FIRST_PARTICLE - MOUTH_R - SPEED * FIRST_BITE
+PATCH_X = FIRST_PARTICLE + PARTICLES * GAP           # the patch ends the row
+T_PATCH = FIRST_BITE + PARTICLES * BITE
+X_PATCH = START_X + SPEED * T_PATCH                  # the shield's left edge then
+# chaser k is caught (k + 1) bites after the patch: the gap closes at CHASE - FLEE
+CHASER_AT_PATCH = [X_PATCH + MOUTH_L - (CHASE - FLEE) * BITE * (k + 1) for k in range(len(MALWARE))]
+T_EXIT = T_PATCH + (X_PATCH + SPRITE_W) / float(CHASE)   # off screen on the left
 LAP = BITE * -(-T_EXIT // BITE)                           # rounded up to whole bites
 
 
-def cells(rows, x0, y0, cell, colors, gap=0.5, outline=False):
-    """One <path> per color for a block of sprite rows; optionally a ring of outline cells."""
+def cells(rows, x0, y0, cell, colors, gap=0.5):
+    """One <path> per color for a block of sprite rows."""
     by_color = {}
     s = cell - gap
-    on = {(r, c) for r, line in enumerate(rows) for c, ch in enumerate(line) if ch != "."}
-    for r, c in on:
-        by_color.setdefault(rows[r][c], []).append((r, c))
-    if outline:
-        ring = {(r + dr, c + dc) for r, c in on for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))}
-        by_color["edge"] = sorted(ring - on)
-    out = []
-    for ch, rc in sorted(by_color.items()):
-        d = "".join("M%.2f %.2fh%.2fv%.2fh-%.2fz" % (x0 + c * cell, y0 + r * cell, s, s, s)
-                    for r, c in sorted(rc))
-        attr = 'class="ghost-edge"' if ch == "edge" else 'fill="%s"' % colors[ch]
-        out.append('<path %s d="%s"/>' % (attr, d))
-    return "".join(out)
+    for r, line in enumerate(rows):
+        for c, ch in enumerate(line):
+            if ch != ".":
+                by_color.setdefault(ch, []).append(
+                    "M%.2f %.2fh%.2fv%.2fh-%.2fz" % (x0 + c * cell, y0 + r * cell, s, s, s))
+    return "".join('<path fill="%s" d="%s"/>' % (colors[ch], "".join(d))
+                   for ch, d in sorted(by_color.items()))
 
 
 def mirrored(rows):
@@ -179,6 +180,11 @@ def lap_move(xs, times):
             % (";".join("%.1f 0" % x for x in xs), ";".join("%.4f" % (t / LAP) for t in times), LAP))
 
 
+def loop_move(values, dur, begin=0.0):
+    return ('<animateTransform attributeName="transform" type="translate" values="%s"'
+            ' dur="%.2fs" begin="-%.2fs" repeatCount="indefinite"/>' % (values, dur, begin))
+
+
 def vanish(t, fade_in=True):
     """Opacity over the lap: (fades in at the lap's start,) gone just before the bite at t."""
     if fade_in:
@@ -186,116 +192,109 @@ def vanish(t, fade_in=True):
     return lap_anim("opacity", ["1", "1", "0", "0"], [0, t - 0.03, t, LAP])
 
 
+def before_after(t):
+    """A pair of discrete opacity animations: the first shows before t, the second after."""
+    return (lap_anim("opacity", ["1", "0"], [0, t], discrete=True),
+            lap_anim("opacity", ["0", "1"], [0, t], discrete=True))
+
+
 # ---------------------------------------------------------------- pieces
-def monster_sprite(flip):
-    head, shut, opened, legs = HEAD, JAW_SHUT, JAW_OPEN, LEGS
+def shield_sprite(flip):
+    parts = [SHIELD_TOP, SHIELD_SHUT, SHIELD_OPEN, SHIELD_TIP]
     if flip:
-        head, shut, opened = mirrored(head), mirrored(shut), mirrored(opened)
-        legs = [mirrored(step) for step in legs]
-    y_jaw = SPRITE_Y + len(HEAD) * CELL
-    y_legs = y_jaw + len(JAW_OPEN) * CELL
-    c = MONSTER_COLORS
-    return ('%s<g>%s%s</g><g opacity="0">%s%s</g>'
-            '<g>%s%s</g><g opacity="0">%s%s</g>'
-            % (cells(head, 0, SPRITE_Y, CELL, c),
+        parts = [mirrored(p) for p in parts]
+    top, shut, opened, tip = parts
+    y_jaw = SPRITE_Y + len(top) * CELL
+    y_tip = y_jaw + len(shut) * CELL
+    c = SHIELD_COLORS
+    return ('%s<g>%s%s</g><g opacity="0">%s%s</g>%s'
+            % (cells(top, 0, SPRITE_Y, CELL, c),
                toggle(0, SHUT, BITE), cells(shut, 0, y_jaw, CELL, c),
                toggle(SHUT, BITE, BITE), cells(opened, 0, y_jaw, CELL, c),
-               toggle(0, BITE / 2, BITE), cells(legs[0], 0, y_legs, CELL, c),
-               toggle(BITE / 2, BITE, BITE), cells(legs[1], 0, y_legs, CELL, c)))
+               cells(tip, 0, y_tip, CELL, c)))
 
 
-def monster():
-    walk = lap_move([START_X, X_POWER, X_POWER - CHASE * (LAP - T_POWER)], [0, T_POWER, LAP])
-    face_right = lap_anim("opacity", ["1", "0"], [0, T_POWER], discrete=True)
-    face_left = lap_anim("opacity", ["0", "1"], [0, T_POWER], discrete=True)
-    return ('<g transform="translate(20 0)">%s\n    <g>%s%s</g>\n    <g opacity="0">%s%s</g>\n  </g>'
-            % (walk, face_right, monster_sprite(False), face_left, monster_sprite(True)))
+def shield():
+    path = lap_move([START_X, X_PATCH, X_PATCH - CHASE * (LAP - T_PATCH)], [0, T_PATCH, LAP])
+    hover = loop_move("0 0;0 -2;0 0", 1.0)
+    right, left = before_after(T_PATCH)
+    return ('<g transform="translate(20 0)">%s<g>%s\n    <g>%s%s</g>\n'
+            '    <g opacity="0">%s%s</g>\n  </g></g>'
+            % (path, hover, right, shield_sprite(False), left, shield_sprite(True)))
 
 
-def bugs():
-    w, h = len(BUG[0][0]) * BUG_CELL, len(BUG[0]) * BUG_CELL
-    frames = ('<g id="bug"><g>%s%s</g><g opacity="0">%s%s</g></g>'
-              % (toggle(0, 0.2, 0.4), cells(BUG[0], 0, 0, BUG_CELL, BUG_COLORS),
-                 toggle(0.2, 0.4, 0.4), cells(BUG[1], 0, 0, BUG_CELL, BUG_COLORS)))
+def particles():
+    w, h = len(PARTICLE[0]) * PARTICLE_CELL, len(PARTICLE) * PARTICLE_CELL
     out = []
-    for i in range(BUGS):
-        out.append('<g>%s<use href="#bug" x="%.1f" y="%.1f"/></g>'
-                   % (vanish(FIRST_BITE + i * BITE), FIRST_BUG + i * GAP - w / 2.0, MOUTH_Y - h / 2.0))
-    return frames, "\n  ".join(out)
+    for i in range(PARTICLES):
+        x, y = FIRST_PARTICLE + i * GAP - w / 2.0, MOUTH_Y - h / 2.0
+        out.append('<g>%s%s</g>' % (vanish(FIRST_BITE + i * BITE),
+                                    cells(PARTICLE, x, y, PARTICLE_CELL, PARTICLE_COLORS)))
+    return "\n  ".join(out)
 
 
-def power():
-    size = len(POWER) * POWER_CELL
-    x, y = POWER_X - size / 2.0, MOUTH_Y - size / 2.0
+def patch():
+    size = len(PATCH) * PATCH_CELL
+    x, y = PATCH_X - size / 2.0, MOUTH_Y - size / 2.0
     pulse = ('<animate attributeName="opacity" values="1;.45;1" dur="0.8s"'
              ' repeatCount="indefinite"/>')
     # a ring bursts out of it when it is eaten
-    burst = ('<circle cx="%d" cy="%d" r="0" fill="none" stroke="%s" stroke-width="3" opacity="0">'
+    burst = ('<circle cx="%d" cy="%.1f" r="0" fill="none" stroke="%s" stroke-width="3" opacity="0">'
              '%s%s</circle>'
-             % (POWER_X, MOUTH_Y, ACCENT_SOFT,
-                lap_anim("r", ["0", "0", "34", "34"], [0, T_POWER, T_POWER + 0.45, LAP]),
+             % (PATCH_X, MOUTH_Y, ACCENT_SOFT,
+                lap_anim("r", ["0", "0", "34", "34"], [0, T_PATCH, T_PATCH + 0.45, LAP]),
                 lap_anim("opacity", ["0", "0", ".9", "0", "0"],
-                         [0, T_POWER, T_POWER + 0.01, T_POWER + 0.45, LAP])))
+                         [0, T_PATCH, T_PATCH + 0.01, T_PATCH + 0.45, LAP])))
     return ('<g>%s<g>%s%s</g></g>%s'
-            % (vanish(T_POWER), pulse, cells(POWER, x, y, POWER_CELL, POWER_COLORS), burst))
+            % (vanish(T_PATCH), pulse, cells(PATCH, x, y, PATCH_CELL, PATCH_COLORS), burst))
 
 
-def ghosts():
-    h = len(GHOST) * GHOST_CELL
-    y = MOUTH_Y - h / 2.0
+def malware():
     out = []
-    for k in range(GHOSTS):
-        at_power = GHOST_AT_POWER[k]
-        caught = T_POWER + BITE * (k + 1)
-        start = at_power - GHOST_SPEED * T_POWER
-        end = at_power - FLEE * (caught - T_POWER)
-        # positions are the ghost's centre; the sprites are drawn around 0
-        move = lap_move([start, at_power, end, end], [0, T_POWER, caught, LAP])
-        bob = ('<animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0"'
-               ' dur="1s" begin="-%.2fs" repeatCount="indefinite"/>' % (k * 0.33))
-        chase = lap_anim("opacity", ["1", "0"], [0, T_POWER], discrete=True)
-        flee = lap_anim("opacity", ["0", "1"], [0, T_POWER], discrete=True)
-        x0 = -GHOST_W / 2.0
+    for k, (rows, colors, grey) in enumerate(MALWARE):
+        w, h = len(rows[0]) * MALWARE_CELL, len(rows) * MALWARE_CELL
+        x0, y0 = -w / 2.0, MOUTH_Y - h / 2.0     # drawn around its centre
+        at_patch = CHASER_AT_PATCH[k]
+        caught = T_PATCH + BITE * (k + 1)
+        start = at_patch - CHASER_SPEED * T_PATCH
+        end = at_patch - FLEE * (caught - T_PATCH)
+        path = lap_move([start, at_patch, end, end], [0, T_PATCH, caught, LAP])
+        float_ = loop_move("0 0;0 -3;0 0", 1.0, begin=k * 0.33)
+        shake = loop_move("0 0;-1.5 0;1.5 0;0 0", 0.2)
+        chasing, fleeing = before_after(T_PATCH)
         out.append(
             '<g transform="translate(-200 0)">%s<g>%s<g>%s'
-            '<g>%s%s</g><g opacity="0">%s%s</g></g></g></g>'
-            % (move, vanish(caught, fade_in=False), bob,
-               chase, cells(GHOST, x0, y, GHOST_CELL, GHOST_COLORS, outline=True),
-               flee, cells(SCARED, x0, y, GHOST_CELL, GHOST_COLORS, outline=True)))
+            '<g>%s%s</g><g opacity="0">%s<g>%s%s</g></g></g></g></g>'
+            % (path, vanish(caught, fade_in=False), float_,
+               chasing, cells(rows, x0, y0, MALWARE_CELL, colors),
+               fleeing, shake, cells(mirrored(rows), x0, y0, MALWARE_CELL, grey)))
     return "\n  ".join(out)
 
 
 TPL = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"
      role="img" aria-labelledby="t">
-  <title id="t">A pixel monster eats a row of bugs and a power-up, then turns around and eats the ghosts chasing it</title>
+  <title id="t">An antivirus shield eats a row of virus particles and a security patch, then turns around and eats the malware chasing it</title>
   <defs>
     <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="{ACCENT}"/>
       <stop offset="1" stop-color="{ACCENT_2}"/>
     </linearGradient>
-    {BUG_DEF}
   </defs>
-  <style>
-    /* white ghosts get a grey edge only on a light page, where they would vanish */
-    .ghost-edge {{ fill: none; }}
-    @media (prefers-color-scheme: light) {{ .ghost-edge {{ fill: #8c959f; }} }}
-  </style>
-  {BUGS}
-  {POWER}
-  {GHOSTS}
-  {MONSTER}
+  {PARTICLES}
+  {PATCH}
+  {MALWARE}
+  {SHIELD}
 </svg>
 """
 
 
 def main():
-    bug_def, bug_rows = bugs()
-    svg = TPL.format(W=W, H=H, ACCENT=ACCENT, ACCENT_2=ACCENT_2, BUG_DEF=bug_def, BUGS=bug_rows,
-                     POWER=power(), GHOSTS=ghosts(), MONSTER=monster())
+    svg = TPL.format(W=W, H=H, ACCENT=ACCENT, ACCENT_2=ACCENT_2, PARTICLES=particles(),
+                     PATCH=patch(), MALWARE=malware(), SHIELD=shield())
     with open(sys.argv[1], "w", encoding="utf-8", newline="\n") as f:
         f.write(svg)
-    print("written %s  (%.0f KB, lap %.1fs, power-up at %.1fs)"
-          % (sys.argv[1], len(svg.encode("utf-8")) / 1024.0, LAP, T_POWER))
+    print("written %s  (%.0f KB, lap %.1fs, patch at %.1fs)"
+          % (sys.argv[1], len(svg.encode("utf-8")) / 1024.0, LAP, T_PATCH))
 
 
 if __name__ == "__main__":
